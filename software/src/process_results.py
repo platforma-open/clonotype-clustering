@@ -889,6 +889,8 @@ def compute_centroid_and_distance(clusters_df: pl.DataFrame,
         # Clonotypes fed to the alignment (all of them under the cap).
         kept = _cap_clonotypes(row, seq_cols, cluster_id, msa_max_distinct)
         kept_wts = _take(wts, kept)
+        # Chains the cluster has, over all members (the cap can drop every carrier of one).
+        has_chain = {tc: any(row[f"__vals_{tc}"]) for tc in trim_cols}
 
         cons_trim: dict[str, str] = {}            # trim_col -> theoretical centroid (@ threshold)
         plur_trim: dict[str, str] = {}            # trim_col -> plurality centroid (@ 0.0) or None
@@ -984,11 +986,11 @@ def compute_centroid_and_distance(clusters_df: pl.DataFrame,
                     # Missing chain. A dropout is a sequencing artifact, not biology, so we
                     # do NOT penalize it: the chain is dropped from BOTH the numerator and the
                     # denominator, leaving its absence neutral to the distance. But a member
-                    # missing a chain the cluster actually has (l_cons_chain[tc] > 0) is an
+                    # missing a chain the cluster actually has (has_chain[tc]) is an
                     # incomplete clone and must not be picked as the reference centroid, so
                     # flag it (see medoid below). When no member has this chain at all
-                    # (l_cons_chain[tc] == 0) the chain simply doesn't exist for the cluster.
-                    if l_cons_chain[tc] > 0:
+                    # the chain simply doesn't exist for the cluster.
+                    if has_chain[tc]:
                         complete = False
             seq_by_key[k] = "====".join(joined_parts)
             d_total_by_key[k] = sum_d
