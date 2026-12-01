@@ -136,9 +136,13 @@ wf.body(func(args) {
 	// and calling it peptide exported its centroids stamped as peptide.
 	keyAxisDomain := datasetSpec.axesSpec[1].domain
 	if keyAxisDomain == undefined { keyAxisDomain = {} }
+	// Amplicon Profiling declares runs on antibody/TCR parents as pl7.app/modality "vdj"; they are
+	// treated like MiXCR data: Alignment Model "auto" resolves to gapped, and no residue logo or
+	// consensus dataset is exported.
 	isPeptide := datasetSpec.axesSpec[1].name == "pl7.app/variantKey" &&
 	(keyAxisDomain["pl7.app/peptide/extractionRunId"] != undefined ||
-		keyAxisDomain["pl7.app/repertoire/extractionRunId"] != undefined)
+		keyAxisDomain["pl7.app/repertoire/extractionRunId"] != undefined) &&
+	keyAxisDomain["pl7.app/modality"] != "vdj"
 
 	// Alphabet of the clustered sequences: tags the residue profile's axis and sets the
 	// alignment cap and the logo maximum.
@@ -257,7 +261,7 @@ wf.body(func(args) {
 		gapThreshold: args.gapThreshold,
 		centroidAlignment: args.centroidAlignment,
 		weightByAbundance: args.weightByAbundance,
-		generateDataset: args.generateDataset
+		generateDataset: args.generateDataset && isPeptide
 		}, {
 			metaInputs: {
 				mem: args.mem,

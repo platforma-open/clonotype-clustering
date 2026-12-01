@@ -513,14 +513,16 @@ export const platforma = BlockModelV3.create({ dataModel, kind })
       if (!spec) return undefined;
       for (const ax of spec.axesSpec) {
         if (ax.name === "pl7.app/variantKey") {
-          // Three producers share this axis; the run-id in its domain is what separates them.
-          // import-vdj-data's bare antibody sets stamp pl7.app/vdj/clonotypingRunId and are not
-          // peptide — calling them peptide offers the consensus-export checkbox for a dataset
-          // the workflow would then stamp peptide. peptide-extraction and
-          // synthetic-repertoire-profiler both remain "peptide" here, as before.
-          return (ax.domain ?? {})["pl7.app/vdj/clonotypingRunId"] !== undefined
-            ? "antibody_tcr"
-            : "peptide";
+          // Same rule as the workflow's isPeptide (main.tpl.tengo): a peptide or repertoire
+          // extraction run id, unless Amplicon Profiling declares the run "vdj". The UI shows the
+          // logo text, the consensus-export checkbox and the short-peptide warning on it.
+          const domain = ax.domain ?? {};
+          const isWholeSequence =
+            domain["pl7.app/peptide/extractionRunId"] !== undefined ||
+            domain["pl7.app/repertoire/extractionRunId"] !== undefined;
+          return isWholeSequence && domain["pl7.app/modality"] !== "vdj"
+            ? "peptide"
+            : "antibody_tcr";
         }
         if (ax.name === "pl7.app/vdj/clonotypeKey" || ax.name === "pl7.app/vdj/scClonotypeKey")
           return "antibody_tcr";

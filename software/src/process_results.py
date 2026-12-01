@@ -306,13 +306,14 @@ clonotype_abundances = (
 # (and excluded from the medoid). To keep the round-trip exact, every non-letter is mapped
 # to "X" (unknown residue) up front and that sanitized form is used as the canonical key
 # everywhere — kalign feed, dedup key, and distance lookup. Length-preserving (1 char ->
-# 1 char), so member lengths are unaffected. A no-op on clean input.
+# 1 char), so member lengths are unaffected. Letters are uppercased, so a and A are one
+# residue in the dedup, the vote and the logo. A no-op on clean input.
 _NON_ALPHA_RE = re.compile(r"[^A-Za-z]")
 
 
 def _sanitize_seq(seq: str) -> str:
-    """Replace any non-letter character with 'X' so kalign never sees stray bytes."""
-    return _NON_ALPHA_RE.sub("X", seq)
+    """Replace any non-letter character with 'X' so kalign never sees stray bytes, then uppercase."""
+    return _NON_ALPHA_RE.sub("X", seq).upper()
 
 
 def _is_absent_column(tally: dict[str, float], gap_threshold: float) -> bool:
