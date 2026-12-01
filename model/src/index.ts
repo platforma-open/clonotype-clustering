@@ -358,7 +358,9 @@ export const platforma = BlockModelV3.create({ dataModel, kind })
       }) ?? [],
   )
 
-  .output("isPeptide", (ctx): boolean => {
+  // Hides the multiple sequence alignment button for Peptide Profiling data and for variantKey
+  // inputs with no run id; Amplicon Profiling data keeps it in both modes.
+  .output("hideMsa", (ctx): boolean => {
     const ref = ctx.data.datasetRef;
     if (ref === undefined) return false;
     const keyAxis = ctx.resultPool.getPColumnSpecByRef(ref)?.axesSpec[1];
