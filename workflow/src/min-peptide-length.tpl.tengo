@@ -24,7 +24,7 @@ self.body(func(inputs) {
 			pt.p.column("subsetFilter", { spec: inputs.filterSpec, data: inputs.filterData }))
 	}
 
-	ptWf := pt.workflow()
+	ptWf := pt.workflow().name("min-peptide-length")
 	ptWf.frame(frameInput).
 		select(pt.col("len").min().alias("min_len")).
 		saveContent("min_len.ndjson")
