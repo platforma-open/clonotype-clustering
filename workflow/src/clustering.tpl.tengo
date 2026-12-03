@@ -181,7 +181,7 @@ self.body(func(inputs) {
             run()
 
         // split memory limit: 80 % of the granted RAM, MiB
-	    memLimit := "{system.ram.mib * 80 / 100}M"
+	    memLimit := "{int(system.ram.mib * 80 / 100)}M"
 
 	    cpu := 16
 
