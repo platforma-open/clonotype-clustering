@@ -112,6 +112,7 @@ self.body(func(inputs) {
 		numSequences := len(sequencesRef)
 		
 		emptyFilesBuilder := exec.builder().
+			name("create-empty-files").
 			software(createEmptyFilesSw).
 			mem("1GiB").
 			cpu(1).
@@ -165,6 +166,7 @@ self.body(func(inputs) {
         /***** Step 1: do clustering on the clonotype level *****/
         // prepare fasta file
         fastaBuilder := exec.builder().
+            name("prepare-fasta").
             software(prepareFastaSw).
             resources({ onCPU: { cpu: 1, ram: memf.ramFormula("prepareFasta") } }).
             addFile("input.tsv", seqTable, { tag: "seqTable" }).
@@ -212,6 +214,7 @@ self.body(func(inputs) {
         }
 
         mmseqsBuilder := exec.builder().
+            name("mmseqs-cluster").
             software(mmseqsSw).
             resources({ onCPU: { cpu: cpu, ram: memf.ram(mmseqsMemStep, memGiB) } }).
             printErrStreamToStdout().
@@ -279,6 +282,7 @@ self.body(func(inputs) {
 
         /******* Step 2: aggregate all data and generate results *******/
         resultBuilder := exec.builder().
+            name("process-results").
             software(processResultsSw).
             resources({ onCPU: { cpu: 8, ram: memf.ramFormula("processResults") } }).
             addFile("clusters.tsv", clusters).
