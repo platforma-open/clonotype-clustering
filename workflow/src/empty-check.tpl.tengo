@@ -16,7 +16,7 @@ self.body(func(inputs) {
     // Run script to check if input table is emptyAdd commentMore actions
 	emptyCheck := exec.builder().
 			software(emptyCheckSw).
-			mem("16GiB").
+			mem("4GiB").
 			cpu(1).
 			addFile("sequences.tsv", inputs.seqTable).
 			arg("--output-dir").arg(".").

@@ -1,8 +1,8 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
 exec := import("@platforma-sdk/workflow-tengo:exec")
 assets:= import("@platforma-sdk/workflow-tengo:assets")
+memf := import(":mem-formula")
 
-math := import("math")
 json := import("json")
 
 prepareFastaSw := assets.importSoftware("@platforma-open/milaboratories.clonotype-clustering.software:prepare-fasta")
@@ -104,10 +104,8 @@ self.body(func(inputs) {
     isSingleCell := inputs.isSingleCell
     perChainTrim := isSingleCell && len(sequencesRef) > 1
 
-	baseMemGiB := 32
-	if !is_undefined(inputs.mem) {
-		baseMemGiB = inputs.mem
-	}
+	// Block Memory setting, GiB; replaces the size formulas of the steps below when set
+	memGiB := inputs.mem
 
 	if string(inputs.emptyOrNot.getData()) == "empty" {
 		// Create empty files with proper column headers
@@ -168,9 +166,8 @@ self.body(func(inputs) {
         // prepare fasta file
         fastaBuilder := exec.builder().
             software(prepareFastaSw).
-            mem(string(int(math.max(16, baseMemGiB / 4))) + "GiB").
-	        cpu(1).
-            addFile("input.tsv", seqTable).
+            resources({ onCPU: { cpu: 1, ram: memf.ram("prepareFasta", memGiB) } }).
+            addFile("input.tsv", seqTable, { tag: "seqTable" }).
             arg("--trim-start").arg(string(trimStart)).
             arg("--trim-end").arg(string(trimEnd))
 
@@ -183,10 +180,9 @@ self.body(func(inputs) {
             saveFile("dedup_mapping.tsv").
             run()
 
-        // get split memory limit based on real system ram
+        // split memory limit: 80 % of the granted RAM
 	    memLimit := "{int(ceil(system.ram.gb * 0.8))}" + "G"
 
-        mem := string(baseMemGiB) + "GiB"
 	    cpu := 16
 
         if !is_undefined(inputs.cpu) {
@@ -198,10 +194,21 @@ self.body(func(inputs) {
         // so we save the result in the output to prevent CID conflict by deduplication
         isAlignmentScore := similarityType != "sequence-identity"
 
+        // Peptide guard: mmseqs2 auto-tunes k with a floor of ~6, so peptides
+        // shorter than that get silently empty results. Force -k 5 when the
+        // shortest peptide is below 10 aa (small buffer above the floor).
+        peptideGuard := false
+        if !highPrecision && isPeptide && !is_undefined(inputs.minPeptideLength) {
+            ml := int(json.decode(string(inputs.minPeptideLength.getData())).min_len)
+            peptideGuard = ml < 10
+        }
+
+        // -k 5 short-sequence arguments cost far more memory per sequence
+        mmseqsMemStep := (highPrecision || peptideGuard) ? "mmseqsShort" : "mmseqs"
+
         mmseqsBuilder := exec.builder().
             software(mmseqsSw).
-            mem(mem).
-	        cpu(cpu).
+            resources({ onCPU: { cpu: cpu, ram: memf.ram(mmseqsMemStep, memGiB) } }).
             printErrStreamToStdout().
             arg(clusteringTool).
             arg("input.fasta").
@@ -226,28 +233,20 @@ self.body(func(inputs) {
                 arg("--single-step-clustering").
                 arg("--spaced-kmer-mode").arg("0").
                 arg("-e").arg("inf")
-        } else {
-            // Peptide guard: mmseqs2 auto-tunes k with a floor of ~6, so peptides
-            // shorter than that get silently empty results. Force -k 5 when the
-            // shortest peptide is below 10 aa (small buffer above the floor).
-            if isPeptide && !is_undefined(inputs.minPeptideLength) {
-                ml := int(json.decode(string(inputs.minPeptideLength.getData())).min_len)
-                if ml < 10 {
-                   mmseqsBuilder = mmseqsBuilder.
-                                    arg("-k").arg("5").
-                                    arg("--spaced-kmer-mode").arg("0").
-                                    arg("--mask").arg("0").
-                                    arg("--comp-bias-corr").arg("0").
-                                    arg("-e").arg("inf")
-                   // --min-ungapped-score is only accepted by easy-cluster;
-                   // easy-linclust rejects it.
-                   if clusteringTool == "easy-cluster" {
-                       mmseqsBuilder = mmseqsBuilder.
-                                        arg("--min-ungapped-score").arg("0").
-                                        arg("--max-seqs").arg("1000").
-                                        arg("-s").arg("7.5")
-                   }
-                }
+        } else if peptideGuard {
+            mmseqsBuilder = mmseqsBuilder.
+                             arg("-k").arg("5").
+                             arg("--spaced-kmer-mode").arg("0").
+                             arg("--mask").arg("0").
+                             arg("--comp-bias-corr").arg("0").
+                             arg("-e").arg("inf")
+            // --min-ungapped-score is only accepted by easy-cluster;
+            // easy-linclust rejects it.
+            if clusteringTool == "easy-cluster" {
+                mmseqsBuilder = mmseqsBuilder.
+                                 arg("--min-ungapped-score").arg("0").
+                                 arg("--max-seqs").arg("1000").
+                                 arg("-s").arg("7.5")
             }
         }
         // For non-default BLOSUM matrices, reference the .out file from the mmseqs2 package
@@ -265,7 +264,7 @@ self.body(func(inputs) {
                 arg("--sub-mat").argExpr("{pkg}/data/" + matrixFile)
         }
         mmseqs := mmseqsBuilder.
-            addFile("input.fasta", fasta.getFile("output.fasta")).
+            addFile("input.fasta", fasta.getFile("output.fasta"), { tag: "fasta" }).
             saveFile("result_cluster.tsv").
             saveStdoutStream().
             run()
@@ -276,10 +275,9 @@ self.body(func(inputs) {
         /******* Step 2: aggregate all data and generate results *******/
         resultBuilder := exec.builder().
             software(processResultsSw).
-            mem(string(int(math.max(32, baseMemGiB / 2))) + "GiB").
-            cpu(8).
+            resources({ onCPU: { cpu: 8, ram: memf.ram("processResults", memGiB) } }).
             addFile("clusters.tsv", clusters).
-            addFile("cloneTable.tsv", cloneTable).
+            addFile("cloneTable.tsv", cloneTable, { tag: "cloneTable" }).
             addFile("dedup_mapping.tsv", fasta.getFile("dedup_mapping.tsv")).
             arg("--trim-start").arg(string(trimStart)).
             arg("--trim-end").arg(string(trimEnd)).

@@ -50,7 +50,7 @@ self.body(func(args) {
 	deanonimizedTsv := args.clusteringResult
 	if !is_undefined(deanonimizedTsv) {
 		// Process TSV file using pt
-		wf := pt.workflow().mem("8GiB").cpu(2)
+		wf := pt.workflow().mem("4GiB").cpu(2)
 		
 		df := wf.frame(deanonimizedTsv, {
 			xsvType: "tsv",
