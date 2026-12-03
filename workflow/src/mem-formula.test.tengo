@@ -22,7 +22,7 @@ _eval := func(stepName, sizeBytes) {
 }
 
 TestFloor := func() {
-	for step in ["mmseqs", "mmseqsShort", "processResults", "prepareFasta"] {
+	for step in ["mmseqs", "mmseqsPeptide", "mmseqsHighPrecision", "processResults", "prepareFasta"] {
 		test.isEqual(_gib(4), _eval(step, 0))
 		test.isEqual(_gib(4), _eval(step, _mib(1)))
 	}
@@ -37,13 +37,20 @@ TestMmseqs := func() {
 	test.isEqual(_mib(2 * (1024 + 12915)), _eval("mmseqs", 147 * 10000000))
 }
 
-TestMmseqsShort := func() {
+TestMmseqsPeptide := func() {
 	// 10^6 CDR3 sequences of 42 bytes: need 8 GiB, request 16 GiB
-	test.isEqual(_gib(16), _eval("mmseqsShort", 42 * 1000000))
+	test.isEqual(_gib(16), _eval("mmseqsPeptide", 42 * 1000000))
 	// 3.79 x 10^6: need 30.3 GiB, request 60.6 GiB
-	test.isEqual(_mib(2 * 31048), _eval("mmseqsShort", 42 * 3790000))
+	test.isEqual(_mib(2 * 31048), _eval("mmseqsPeptide", 42 * 3790000))
 	// 10^7: request 160 GiB; no ceiling
-	test.isEqual(_gib(160), _eval("mmseqsShort", 42 * 10000000))
+	test.isEqual(_gib(160), _eval("mmseqsPeptide", 42 * 10000000))
+}
+
+TestMmseqsHighPrecision := func() {
+	// 10^5 CDR3 sequences: need 4 GiB, request 8 GiB
+	test.isEqual(_gib(8), _eval("mmseqsHighPrecision", 42 * 100000))
+	// 10^6: need 40 GiB, request 80 GiB
+	test.isEqual(_gib(80), _eval("mmseqsHighPrecision", 42 * 1000000))
 }
 
 TestProcessResults := func() {
@@ -62,6 +69,6 @@ TestPrepareFasta := func() {
 
 TestMemorySettingOverrides := func() {
 	test.isEqual("64GiB", memf.ram("mmseqs", 64))
-	test.isEqual("2GiB", memf.ram("prepareFasta", 2))
+	test.isEqual("2GiB", memf.ram("mmseqsPeptide", 2))
 	test.isTrue(f.isFormula(memf.ram("processResults", undefined)))
 }

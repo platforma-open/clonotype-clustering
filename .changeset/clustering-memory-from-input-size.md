@@ -4,4 +4,4 @@
 "@platforma-open/milaboratories.clonotype-clustering.ui": patch
 ---
 
-Clustering steps request memory from their input size; the Memory setting, when set, replaces that request.
+Clustering steps request memory from their input size; the Memory setting, when set, replaces the request of the MMseqs2 step.

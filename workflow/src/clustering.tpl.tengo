@@ -104,7 +104,7 @@ self.body(func(inputs) {
     isSingleCell := inputs.isSingleCell
     perChainTrim := isSingleCell && len(sequencesRef) > 1
 
-	// Block Memory setting, GiB; replaces the size formulas of the steps below when set
+	// Block Memory setting, GiB; replaces the MMseqs2 size formula when set
 	memGiB := inputs.mem
 
 	if string(inputs.emptyOrNot.getData()) == "empty" {
@@ -166,7 +166,7 @@ self.body(func(inputs) {
         // prepare fasta file
         fastaBuilder := exec.builder().
             software(prepareFastaSw).
-            resources({ onCPU: { cpu: 1, ram: memf.ram("prepareFasta", memGiB) } }).
+            resources({ onCPU: { cpu: 1, ram: memf.ramFormula("prepareFasta") } }).
             addFile("input.tsv", seqTable, { tag: "seqTable" }).
             arg("--trim-start").arg(string(trimStart)).
             arg("--trim-end").arg(string(trimEnd))
@@ -180,8 +180,8 @@ self.body(func(inputs) {
             saveFile("dedup_mapping.tsv").
             run()
 
-        // split memory limit: 80 % of the granted RAM
-	    memLimit := "{int(ceil(system.ram.gb * 0.8))}" + "G"
+        // split memory limit: 80 % of the granted RAM, MiB
+	    memLimit := "{system.ram.mib * 80 / 100}M"
 
 	    cpu := 16
 
@@ -204,7 +204,12 @@ self.body(func(inputs) {
         }
 
         // -k 5 short-sequence arguments cost far more memory per sequence
-        mmseqsMemStep := (highPrecision || peptideGuard) ? "mmseqsShort" : "mmseqs"
+        mmseqsMemStep := "mmseqs"
+        if highPrecision {
+            mmseqsMemStep = "mmseqsHighPrecision"
+        } else if peptideGuard {
+            mmseqsMemStep = "mmseqsPeptide"
+        }
 
         mmseqsBuilder := exec.builder().
             software(mmseqsSw).
@@ -214,7 +219,7 @@ self.body(func(inputs) {
             arg("input.fasta").
             arg("result").
             arg("tmp").
-            arg("--split-memory-limit").argWithVar(memLimit).
+            arg("--split-memory-limit").argExpr(memLimit).
             arg("--threads").argWithVar("{system.cpu}").
             arg("--min-seq-id").arg(string(identity)).
             arg("-c").arg(string(coverageThreshold)).
@@ -275,7 +280,7 @@ self.body(func(inputs) {
         /******* Step 2: aggregate all data and generate results *******/
         resultBuilder := exec.builder().
             software(processResultsSw).
-            resources({ onCPU: { cpu: 8, ram: memf.ram("processResults", memGiB) } }).
+            resources({ onCPU: { cpu: 8, ram: memf.ramFormula("processResults") } }).
             addFile("clusters.tsv", clusters).
             addFile("cloneTable.tsv", cloneTable, { tag: "cloneTable" }).
             addFile("dedup_mapping.tsv", fasta.getFile("dedup_mapping.tsv")).
