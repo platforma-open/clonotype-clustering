@@ -13,9 +13,10 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers -m \"not golden\""
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "golden: recorded-behaviour checks run by hand with -m golden (see tests/golden)",
 ]
 
 [tool.coverage.run]

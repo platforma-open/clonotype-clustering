@@ -1,0 +1,80 @@
+{
+  "blank_line_then_row": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "blank_lines_only": {
+    "error": "pandas.errors.EmptyDataError: No columns to parse from file",
+    "exit_code": 1,
+    "output": null,
+    "stdout": ""
+  },
+  "header_only": {
+    "error": null,
+    "exit_code": 0,
+    "output": "empty",
+    "stdout": "Input table is empty.\n"
+  },
+  "header_only_no_newline": {
+    "error": null,
+    "exit_code": 0,
+    "output": "empty",
+    "stdout": "Input table is empty.\n"
+  },
+  "header_then_blank_lines": {
+    "error": null,
+    "exit_code": 0,
+    "output": "empty",
+    "stdout": "Input table is empty.\n"
+  },
+  "large": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "malformed_second_row": {
+    "error": "pandas.errors.ParserError: Error tokenizing data. C error: Expected 2 fields in line 3, saw 3",
+    "exit_code": 1,
+    "output": null,
+    "stdout": ""
+  },
+  "one_row": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "one_row_no_newline": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "quoted_newline_first_row": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "row_of_empty_fields": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "two_chains_three_rows": {
+    "error": null,
+    "exit_code": 0,
+    "output": "notEmpty",
+    "stdout": "Input table is not empty.\n"
+  },
+  "zero_byte": {
+    "error": "pandas.errors.EmptyDataError: No columns to parse from file",
+    "exit_code": 1,
+    "output": null,
+    "stdout": ""
+  }
+}
