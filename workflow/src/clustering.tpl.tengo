@@ -207,10 +207,8 @@ self.body(func(inputs) {
 
         // -k 5 short-sequence arguments cost far more memory per sequence
         mmseqsMemStep := "mmseqs"
-        if highPrecision {
-            mmseqsMemStep = "mmseqsHighPrecision"
-        } else if peptideGuard {
-            mmseqsMemStep = "mmseqsPeptide"
+        if highPrecision || peptideGuard {
+            mmseqsMemStep = "mmseqsShortK"
         }
 
         mmseqsBuilder := exec.builder().
