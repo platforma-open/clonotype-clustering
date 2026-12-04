@@ -34,22 +34,14 @@ steps := {
 		interceptMiB: 1024, // 1 GiB
 		perMillionMiB: 369  // 0.36 GiB per 10^6 sequences
 	},
-	// MMseqs2 with the peptide-guard arguments (-k 5, --max-seqs 1000);
-	// fitted on real CDR3s run with the peptide arguments (10^6 passed at 8 GiB with
-	// uncapped wall; 3.79M peaked at 17.9 GiB RSS uncapped)
-	mmseqsPeptide: {
+	// MMseqs2 with -k 5 (peptide-guard or high-precision arguments), measured on real CDR3s:
+	// peptide 10^6 passed at 8 GiB with uncapped wall, 3.79M peaked at 17.9 GiB RSS uncapped;
+	// high precision 10^6 passed at 8 GiB with uncapped wall (44 GiB RSS uncapped)
+	mmseqsShortK: {
 		tag: "fasta",
 		bytesPerRow: fastaBytesPerSeq,
 		interceptMiB: 0,
 		perMillionMiB: 8192 // 8 GiB per 10^6 sequences
-	},
-	// MMseqs2 with the high-precision arguments (-k 5, --max-seqs 5000); not measured:
-	// --max-seqs 5000 keeps up to 5x more prefilter hits than the peptide set
-	mmseqsHighPrecision: {
-		tag: "fasta",
-		bytesPerRow: fastaBytesPerSeq,
-		interceptMiB: 0,
-		perMillionMiB: 40960 // 40 GiB per 10^6 sequences
 	},
 	processResults: {
 		tag: "cloneTable",
