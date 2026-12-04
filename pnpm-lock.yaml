@@ -195,23 +195,23 @@ catalogs:
       specifier: 1.1.1
       version: 1.1.1
     '@platforma-sdk/block-tools':
-      specifier: 2.24.0
-      version: 2.24.0
+      specifier: 2.24.1
+      version: 2.24.1
     '@platforma-sdk/model':
       specifier: 1.97.0
       version: 1.97.0
     '@platforma-sdk/tengo-builder':
-      specifier: 4.1.34
-      version: 4.1.34
+      specifier: 4.1.35
+      version: 4.1.35
     '@platforma-sdk/test':
-      specifier: 1.97.0
-      version: 1.97.0
+      specifier: 1.97.3
+      version: 1.97.3
     '@platforma-sdk/ui-vue':
       specifier: 1.97.0
       version: 1.97.0
     '@platforma-sdk/workflow-tengo':
-      specifier: 7.2.0
-      version: 7.2.0
+      specifier: 7.2.1
+      version: 7.2.1
     '@types/node':
       specifier: ^24.5.2
       version: 24.5.2
@@ -232,7 +232,7 @@ catalogs:
       version: 5.6.3
     vitest:
       specifier: ^4.1.3
-      version: 4.1.5
+      version: 4.1.12
     vue:
       specifier: 3.5.44
       version: 3.5.44
@@ -256,7 +256,7 @@ importers:
         version: 1.9.0(@microsoft/api-extractor@7.55.2(@types/node@24.5.2))(@types/node@24.5.2)(@volar/typescript@2.4.28(typescript@5.6.3))(@vue/language-core@3.3.10)(rollup@4.53.5)(supports-color@7.2.0)(vue@3.5.44(typescript@5.6.3))(yaml@2.9.1)
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
-        version: 2.24.0(@types/node@24.5.2)(supports-color@7.2.0)
+        version: 2.24.1(@types/node@24.5.2)(supports-color@7.2.0)
       '@types/node':
         specifier: 'catalog:'
         version: 24.5.2
@@ -295,7 +295,7 @@ importers:
         version: link:../workflow
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
-        version: 2.24.0(@types/node@24.5.2)(supports-color@8.1.1)
+        version: 2.24.1(@types/node@24.5.2)(supports-color@8.1.1)
       '@platforma-sdk/model':
         specifier: 'catalog:'
         version: 1.97.0
@@ -332,7 +332,7 @@ importers:
         version: 1.4.1
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
-        version: 2.24.0(@types/node@24.5.2)(supports-color@8.1.1)
+        version: 2.24.1(@types/node@24.5.2)(supports-color@8.1.1)
       vitest:
         specifier: 'catalog:'
         version: 4.1.12(@types/node@24.5.2)(@vitest/coverage-istanbul@4.1.12)(vite@8.3.6(@types/node@24.5.2)(yaml@2.9.1))
@@ -369,7 +369,7 @@ importers:
         version: 1.4.1
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
-        version: 2.24.0(@types/node@24.5.2)(supports-color@8.1.1)
+        version: 2.24.1(@types/node@24.5.2)(supports-color@8.1.1)
       eslint:
         specifier: 'catalog:'
         version: 9.39.2(supports-color@8.1.1)
@@ -384,7 +384,7 @@ importers:
         version: 1.10.3
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
-        version: 2.24.0(@types/node@24.5.2)(supports-color@8.1.1)
+        version: 2.24.1(@types/node@24.5.2)(supports-color@8.1.1)
 
   test:
     dependencies:
@@ -403,7 +403,7 @@ importers:
         version: 1.4.1
       '@platforma-sdk/test':
         specifier: 'catalog:'
-        version: 1.97.0(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)(vite@8.3.6(@types/node@24.19.2)(yaml@2.9.1))
+        version: 1.97.3(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)(vite@8.3.6(@types/node@24.19.2)(yaml@2.9.1))
       eslint:
         specifier: 'catalog:'
         version: 9.39.2(supports-color@8.1.1)
@@ -461,14 +461,14 @@ importers:
         version: 1.19.0
       '@platforma-sdk/workflow-tengo':
         specifier: 'catalog:'
-        version: 7.2.0
+        version: 7.2.1
     devDependencies:
       '@platforma-sdk/tengo-builder':
         specifier: 'catalog:'
-        version: 4.1.34
+        version: 4.1.35
       '@platforma-sdk/test':
         specifier: 'catalog:'
-        version: 1.97.0(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)(vite@8.3.6(@types/node@24.19.2)(yaml@2.9.1))
+        version: 1.97.3(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)(vite@8.3.6(@types/node@24.19.2)(yaml@2.9.1))
       shx:
         specifier: 'catalog:'
         version: 0.4.0
@@ -1267,15 +1267,15 @@ packages:
   '@milaboratories/pframes-rs-wasip2@1.3.1':
     resolution: {integrity: sha512-GWS1kYf6LidplEc5I4kb4b86zjHUPi1Vq4LolHM+3tSPj+3Jwk85BUuqjkEeNR7e9dXfs3n9cVYwN5OU9HLoHA==}
 
-  '@milaboratories/pl-client@3.28.3':
-    resolution: {integrity: sha512-ZntIoH8GGI64q0cajseVjHbR6kh2qq0EoMGiAO9emaFTMKMycnpQb/qaK110YmgYG66pmr99jxjtrjsloD5EEA==}
+  '@milaboratories/pl-client@3.28.4':
+    resolution: {integrity: sha512-hREl/5eLb3f4GxAhtI449dMQo7AeSA0nDq2MIH9vNI1pHkq3JuwHSJ7HcAby86rsMoubhd0fLynJsDBsEjHWeA==}
     engines: {node: '>=24'}
 
   '@milaboratories/pl-crash-recorder@0.3.16':
     resolution: {integrity: sha512-0tjBuPqhdp1EC5S/CvO3gIkTu0VmbxzBOmYQv/3CCY8xahJN1+yioPP+GnXSNBtmBkEnD9MvGEnUYrBxnmi8cg==}
 
-  '@milaboratories/pl-drivers@2.2.0':
-    resolution: {integrity: sha512-pa5gtqvnbfLPCnsNevzzX9OlU/3zJ+/804rVBAaVh3TlOf6YhEpL1aDhds1T0biww7Zy66XmLaiwjmUYXWSOIA==}
+  '@milaboratories/pl-drivers@2.2.1':
+    resolution: {integrity: sha512-xgqrEI8LJU7yrSV8Y9MuIW3/jv6pPVERKlqeOk1vzQKTtjitKe5upQIV4LXS/LidVbZIgjdCb5cg2+WY+ybbDg==}
     engines: {node: '>=24'}
 
   '@milaboratories/pl-error-like@1.12.10':
@@ -1284,18 +1284,18 @@ packages:
   '@milaboratories/pl-error-like@1.12.11':
     resolution: {integrity: sha512-utuiBpfCRFq1QYK15CIdC4zhSmIOA5iBeogYrBvIVch1n8bv03ox5FJ1iLhHOa5CVnsEj5rhwo73UYYLPsWoNA==}
 
-  '@milaboratories/pl-errors@1.5.1':
-    resolution: {integrity: sha512-sK9VTY8b5Bnhbl/xKe2GrvdBVhBrEHGC2/kdZQQEZxnc/4hyN2C5kI6e19TUsHEHrhBOZBYcfjrVn5N08vJH0A==}
+  '@milaboratories/pl-errors@1.5.2':
+    resolution: {integrity: sha512-xyIiqFHaQuJyJA8az2q+cBIP2Yx6vfftInmLq6zyeeUeHFlQLhynlXFOtynZuAarZCGEJPqENTvyYlIQKXeEhQ==}
 
   '@milaboratories/pl-http@1.2.7':
     resolution: {integrity: sha512-IjynZJwB9OYWistlkRQQhWuL6bND8QppNwd7x61Xq5vV3IXBhYpflRY1oMO+Yz7U+GmzkVIrG2NS0DZzyus1eQ==}
 
-  '@milaboratories/pl-middle-layer@2.11.0':
-    resolution: {integrity: sha512-P2o2DI3yPUqaY47oSqvDFg5pfQeChS/v5EkNBZqf7xTvhcUJWdZH4IZ3FzzumOcE/HkYjXMW4RbOVm5q/vjxGQ==}
+  '@milaboratories/pl-middle-layer@2.13.1':
+    resolution: {integrity: sha512-D26XzERaV/Hobx/nEseXIYL4amtRMWhXVpg3wnO+eIx8oGetOK/Fe06hKlS4vf5GiOSGvuwiXGHMciou1HCj4Q==}
     engines: {node: '>=24'}
 
-  '@milaboratories/pl-model-backend@1.4.59':
-    resolution: {integrity: sha512-MiAMhxq83zrR0beRIbzWafcjznFxi2wzymTqc3Jd8dAbDxMVmsoVMfIZlOiYiU3PCsDI5NU7EdG0YSre1lkJ8w==}
+  '@milaboratories/pl-model-backend@1.4.60':
+    resolution: {integrity: sha512-Bum7ayCJgIf8PY0Ejgi/wcb8bVMJFuKoDm+K8vdwfpjZbKliDU5oCOP6ru1bEkHxPYtChZR4XCVUWukE13V0JA==}
 
   '@milaboratories/pl-model-common@1.50.0':
     resolution: {integrity: sha512-Rg4BzYFKjcG0CrOl+ZSm9gaWxnZFmAWuubOHz2jBpP+6SUkLA0DnGHDSOldRYyDNN+lTjUmjUXENmbOYNuAwMg==}
@@ -1309,8 +1309,8 @@ packages:
   '@milaboratories/pl-model-middle-layer@1.41.5':
     resolution: {integrity: sha512-dkNWC4JhRQHy373um3NCuhUMWP3OmGobSLflnhq1b92D4jPBAR7euXaHtCp3yiPafG3okldXp70vgLPG2ncVAg==}
 
-  '@milaboratories/pl-tree@1.18.14':
-    resolution: {integrity: sha512-9MvdCDW4j9W517l8FfITGXNgyTO6FdPk29ZVeLlMyUL8XsflZkmh7vt6zeKRPqHW74bjFt5Lcx5pq0fVfQjbKw==}
+  '@milaboratories/pl-tree@1.18.15':
+    resolution: {integrity: sha512-jbk5f8vvGR5clHzSu01PWEGDkosJPH3TbNUGo2T40FEfqx4YVRzSMmDRHyuI3dOkaW+Z1UhWUUxpstvuvYRb5A==}
     engines: {node: '>=24'}
 
   '@milaboratories/ptabler-expression-js@1.2.40':
@@ -1859,8 +1859,8 @@ packages:
   '@platforma-sdk/block-kind@1.1.1':
     resolution: {integrity: sha512-aNr97CYNmO8kl5t7WRxO0RAJA5NsnIPvsBqEroX5W/xaobKFLYr1yOAgJykRWH9ADQfXps7KQnmV2trIuwJrjQ==}
 
-  '@platforma-sdk/block-tools@2.24.0':
-    resolution: {integrity: sha512-ol01jyiCGD+zlcQpOfVHn793VQMNLg3SG+QBAj4Dic7vy3ZkV54CrKbiJyfyJHX7og1X12+0BT7F3YIjYsdVpw==}
+  '@platforma-sdk/block-tools@2.24.1':
+    resolution: {integrity: sha512-RbP8LovUGWeXa6zEeFvzkGIyrce29s22fr2pMS/Kg2a66Y4fwb9daNmNOwN1DnURQtyuaUlh/3Ra9fdq7g3GkQ==}
     hasBin: true
 
   '@platforma-sdk/blocks-deps-updater@2.2.2':
@@ -1876,13 +1876,13 @@ packages:
   '@platforma-sdk/package-builder-lib@1.7.1':
     resolution: {integrity: sha512-+Be9dKJbAHwNzylibJAMU7diVODihXB+YrPaY7o09Jhc3Pko+sX1fcDT1DWmRbHvb4WcDxgRtR5otTNarYplgQ==}
 
-  '@platforma-sdk/tengo-builder@4.1.34':
-    resolution: {integrity: sha512-/W+grvfK3XuAKd4tKMhVA8n8deozPDopt53vQ4ayuq6EVdYZZXq4FblehuknmMniN44Tqs34LkukGsWooUwZGA==}
+  '@platforma-sdk/tengo-builder@4.1.35':
+    resolution: {integrity: sha512-F6mf1XALa8PE4ViRanmGiXo4aHhL+sprUbRUzdYHE507bbEb3REfFFZsWId5JxeV3QFOPHqrYX4VpPQyXsmGcw==}
     engines: {node: '>=24'}
     hasBin: true
 
-  '@platforma-sdk/test@1.97.0':
-    resolution: {integrity: sha512-ccIDj4ZcmRoScAkRQZbK3+ni+CUNdmhsZB1uPqVdMsXy7m2L3VmsBNMWFZGpqKjFhAcSxXsW5eJOMlYoUAhYZA==}
+  '@platforma-sdk/test@1.97.3':
+    resolution: {integrity: sha512-zX/sZqG2lqgL6nM7W6c0Xh0s0uGO8kixRLmPxiiZZQ/+1hlZPAORsUGeNTdxJ4pH06BDvAhaUgJ9fldDxEYBLQ==}
 
   '@platforma-sdk/ui-vue@1.84.0':
     resolution: {integrity: sha512-vTn3kJSNjqjgU/NxezF87uyABpkIPNAb9Dh2DNJvmDFPsmHchu8vcf3hj1KSWCNISx0tfLm8Uh3AOvzf9XgmIQ==}
@@ -1890,8 +1890,8 @@ packages:
   '@platforma-sdk/ui-vue@1.97.0':
     resolution: {integrity: sha512-sCoJ4jPCWYh+YlYJccHnqQFV+4PIcH9TS3hy7O4Yeq6kPLJ09xG2Ublde+Xl6mSUp0YrkEC2ykgEdF/TWZmgfw==}
 
-  '@platforma-sdk/workflow-tengo@7.2.0':
-    resolution: {integrity: sha512-kQCAPLTQI+JMWbiEKJOSH1SShuQb7+bYbmF5amGnGG6FxhxHl+60wUcrXz0DQF5RaJcBg+XHGNpXBOIGA1dz9w==}
+  '@platforma-sdk/workflow-tengo@7.2.1':
+    resolution: {integrity: sha512-S9FWvy37f5Pf7zq1iOhWVoWyPizzgOBWaXOvMlPfuxeWZEe3Sj0D7gtCcjgt5SbtnvWE+d93x17TjEEizkt30g==}
 
   '@protobuf-ts/grpc-transport@2.11.1':
     resolution: {integrity: sha512-l6wrcFffY+tuNnuyrNCkRM8hDIsAZVLA8Mn7PKdVyYxITosYh60qW663p9kL6TWXYuDCL3oxH8ih3vLKTDyhtg==}
@@ -8035,7 +8035,7 @@ snapshots:
 
   '@milaboratories/pframes-rs-wasip2@1.3.1': {}
 
-  '@milaboratories/pl-client@3.28.3':
+  '@milaboratories/pl-client@3.28.4':
     dependencies:
       '@grpc/grpc-js': 1.14.7
       '@milaboratories/pl-http': 1.2.7
@@ -8057,14 +8057,14 @@ snapshots:
     dependencies:
       '@milaboratories/pl-model-common': 1.60.0
 
-  '@milaboratories/pl-drivers@2.2.0(supports-color@8.1.1)':
+  '@milaboratories/pl-drivers@2.2.1(supports-color@8.1.1)':
     dependencies:
       '@grpc/grpc-js': 1.14.7
       '@milaboratories/computable': 2.9.10
       '@milaboratories/helpers': 1.14.7
-      '@milaboratories/pl-client': 3.28.3
+      '@milaboratories/pl-client': 3.28.4
       '@milaboratories/pl-model-common': 1.60.0
-      '@milaboratories/pl-tree': 1.18.14
+      '@milaboratories/pl-tree': 1.18.15
       '@milaboratories/ts-helpers': 1.9.1
       '@protobuf-ts/grpc-transport': 2.11.1(@grpc/grpc-js@1.14.7)
       '@protobuf-ts/plugin': 2.11.1(supports-color@8.1.1)
@@ -8089,9 +8089,9 @@ snapshots:
       json-stringify-safe: 5.0.1
       zod: 3.25.76
 
-  '@milaboratories/pl-errors@1.5.1':
+  '@milaboratories/pl-errors@1.5.2':
     dependencies:
-      '@milaboratories/pl-client': 3.28.3
+      '@milaboratories/pl-client': 3.28.4
       '@milaboratories/ts-helpers': 1.9.1
       zod: 3.25.76
 
@@ -8099,7 +8099,7 @@ snapshots:
     dependencies:
       undici: 7.30.2
 
-  '@milaboratories/pl-middle-layer@2.11.0(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)':
+  '@milaboratories/pl-middle-layer@2.13.1(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)':
     dependencies:
       '@milaboratories/columns-collection-driver': 0.3.4
       '@milaboratories/computable': 2.9.10
@@ -8107,20 +8107,20 @@ snapshots:
       '@milaboratories/pf-driver': 1.9.25(@bytecodealliance/preview2-shim@0.30.0)(supports-color@8.1.1)
       '@milaboratories/pf-spec-driver': 1.6.7(@bytecodealliance/preview2-shim@0.30.0)
       '@milaboratories/pframes-rs-node': 1.3.1(@milaboratories/pl-model-common@1.60.0)(@milaboratories/pl-model-middle-layer@1.41.5)(supports-color@8.1.1)
-      '@milaboratories/pl-client': 3.28.3
+      '@milaboratories/pl-client': 3.28.4
       '@milaboratories/pl-crash-recorder': 0.3.16
-      '@milaboratories/pl-drivers': 2.2.0(supports-color@8.1.1)
-      '@milaboratories/pl-errors': 1.5.1
+      '@milaboratories/pl-drivers': 2.2.1(supports-color@8.1.1)
+      '@milaboratories/pl-errors': 1.5.2
       '@milaboratories/pl-http': 1.2.7
-      '@milaboratories/pl-model-backend': 1.4.59
+      '@milaboratories/pl-model-backend': 1.4.60
       '@milaboratories/pl-model-common': 1.60.0
       '@milaboratories/pl-model-middle-layer': 1.41.5
-      '@milaboratories/pl-tree': 1.18.14
+      '@milaboratories/pl-tree': 1.18.15
       '@milaboratories/resolve-helper': 1.1.3
       '@milaboratories/ts-helpers': 1.9.1
-      '@platforma-sdk/block-tools': 2.24.0(@types/node@24.19.2)(supports-color@8.1.1)
+      '@platforma-sdk/block-tools': 2.24.1(@types/node@24.19.2)(supports-color@8.1.1)
       '@platforma-sdk/model': 1.97.0
-      '@platforma-sdk/workflow-tengo': 7.2.0
+      '@platforma-sdk/workflow-tengo': 7.2.1
       canonicalize: 2.1.0
       denque: 2.1.0
       es-toolkit: 1.39.10
@@ -8137,9 +8137,9 @@ snapshots:
       - encoding
       - supports-color
 
-  '@milaboratories/pl-model-backend@1.4.59':
+  '@milaboratories/pl-model-backend@1.4.60':
     dependencies:
-      '@milaboratories/pl-client': 3.28.3
+      '@milaboratories/pl-client': 3.28.4
       canonicalize: 2.1.0
       zod: 3.25.76
 
@@ -8175,11 +8175,11 @@ snapshots:
       utility-types: 3.11.0
       zod: 3.25.76
 
-  '@milaboratories/pl-tree@1.18.14':
+  '@milaboratories/pl-tree@1.18.15':
     dependencies:
       '@milaboratories/computable': 2.9.10
-      '@milaboratories/pl-client': 3.28.3
-      '@milaboratories/pl-errors': 1.5.1
+      '@milaboratories/pl-client': 3.28.4
+      '@milaboratories/pl-errors': 1.5.2
       '@milaboratories/ts-helpers': 1.9.1
       denque: 2.1.0
       utility-types: 3.11.0
@@ -8783,12 +8783,12 @@ snapshots:
 
   '@platforma-sdk/block-kind@1.1.1': {}
 
-  '@platforma-sdk/block-tools@2.24.0(@types/node@24.19.2)(supports-color@8.1.1)':
+  '@platforma-sdk/block-tools@2.24.1(@types/node@24.19.2)(supports-color@8.1.1)':
     dependencies:
       '@aws-sdk/client-ecr-public': 3.1157.0
       '@inquirer/prompts': 7.10.1(@types/node@24.19.2)
       '@milaboratories/pl-http': 1.2.7
-      '@milaboratories/pl-model-backend': 1.4.59
+      '@milaboratories/pl-model-backend': 1.4.60
       '@milaboratories/pl-model-common': 1.60.0
       '@milaboratories/pl-model-middle-layer': 1.41.5
       '@milaboratories/resolve-helper': 1.1.3
@@ -8807,12 +8807,12 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@platforma-sdk/block-tools@2.24.0(@types/node@24.5.2)(supports-color@7.2.0)':
+  '@platforma-sdk/block-tools@2.24.1(@types/node@24.5.2)(supports-color@7.2.0)':
     dependencies:
       '@aws-sdk/client-ecr-public': 3.1157.0
       '@inquirer/prompts': 7.10.1(@types/node@24.5.2)
       '@milaboratories/pl-http': 1.2.7
-      '@milaboratories/pl-model-backend': 1.4.59
+      '@milaboratories/pl-model-backend': 1.4.60
       '@milaboratories/pl-model-common': 1.60.0
       '@milaboratories/pl-model-middle-layer': 1.41.5
       '@milaboratories/resolve-helper': 1.1.3
@@ -8831,12 +8831,12 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@platforma-sdk/block-tools@2.24.0(@types/node@24.5.2)(supports-color@8.1.1)':
+  '@platforma-sdk/block-tools@2.24.1(@types/node@24.5.2)(supports-color@8.1.1)':
     dependencies:
       '@aws-sdk/client-ecr-public': 3.1157.0
       '@inquirer/prompts': 7.10.1(@types/node@24.5.2)
       '@milaboratories/pl-http': 1.2.7
-      '@milaboratories/pl-model-backend': 1.4.59
+      '@milaboratories/pl-model-backend': 1.4.60
       '@milaboratories/pl-model-common': 1.60.0
       '@milaboratories/pl-model-middle-layer': 1.41.5
       '@milaboratories/resolve-helper': 1.1.3
@@ -8915,21 +8915,21 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@platforma-sdk/tengo-builder@4.1.34':
+  '@platforma-sdk/tengo-builder@4.1.35':
     dependencies:
-      '@milaboratories/pl-model-backend': 1.4.59
+      '@milaboratories/pl-model-backend': 1.4.60
       '@milaboratories/resolve-helper': 1.1.3
       '@milaboratories/tengo-tester': 1.6.4
       '@milaboratories/ts-helpers': 1.9.1
       commander: 15.0.0
       winston: 3.17.0
 
-  '@platforma-sdk/test@1.97.0(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)(vite@8.3.6(@types/node@24.19.2)(yaml@2.9.1))':
+  '@platforma-sdk/test@1.97.3(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)(vite@8.3.6(@types/node@24.19.2)(yaml@2.9.1))':
     dependencies:
       '@milaboratories/computable': 2.9.10
-      '@milaboratories/pl-client': 3.28.3
-      '@milaboratories/pl-middle-layer': 2.11.0(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)
-      '@milaboratories/pl-tree': 1.18.14
+      '@milaboratories/pl-client': 3.28.4
+      '@milaboratories/pl-middle-layer': 2.13.1(@bytecodealliance/preview2-shim@0.30.0)(@types/node@24.19.2)(supports-color@8.1.1)
+      '@milaboratories/pl-tree': 1.18.15
       '@milaboratories/test-helpers': 1.2.8
       '@platforma-sdk/model': 1.97.0
       '@vitest/coverage-istanbul': 4.1.12(supports-color@8.1.1)(vitest@4.1.12)
@@ -9026,7 +9026,7 @@ snapshots:
       - typescript
       - universal-cookie
 
-  '@platforma-sdk/workflow-tengo@7.2.0':
+  '@platforma-sdk/workflow-tengo@7.2.1':
     dependencies:
       '@milaboratories/pframes-rs-wasip2': 1.3.1
       '@milaboratories/software-pframes-conv': 2.2.9
