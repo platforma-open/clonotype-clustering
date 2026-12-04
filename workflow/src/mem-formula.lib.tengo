@@ -1,0 +1,85 @@
+// Memory requests of the clustering steps, computed from input file sizes.
+//
+//     need    = interceptMiB + perMillionMiB x rows / 10^6
+//     rows    = size(tag) / bytesPerRow
+//     request = max(4 GiB, 2 x need)
+//
+// No ceiling. The block Memory setting replaces the MMseqs2 formula when set.
+
+exec := import("@platforma-sdk/workflow-tengo:exec")
+
+f := exec.formula
+
+// Request floor of every step, GiB.
+floorGiB := 4
+
+// Request = this multiple of the measured need.
+needMultiple := 2
+
+// Bytes per row of each input, measured on real CDR3 aa (one chain) with
+// MiXCR-style 20-character clonotype keys and 24-character sample ids.
+// Longer sequences, nucleotide input or a second chain give more bytes per row,
+// so the request grows faster than the need there.
+seqTableBytesPerRow := 39   // prepare-fasta input.tsv: clonotypeKey, sequence_N
+fastaBytesPerSeq := 42      // prepare-fasta output.fasta: ">s-<key>" + sequence, deduplicated
+cloneTableBytesPerRow := 75 // process-results cloneTable.tsv: sampleId, clonotypeKey, abundance, sequence_N, label
+
+steps := {
+	// MMseqs2 with --split-memory-limit at 80 % of the grant, default arguments;
+	// fitted on real CDR3. VH counted at 42 bytes per sequence gives about 3.5x
+	// more rows, which covers measured VH (real 630k: 1.4 GiB; synthetic 10^7: 7.5 GiB).
+	mmseqs: {
+		tag: "fasta",
+		bytesPerRow: fastaBytesPerSeq,
+		interceptMiB: 1024, // 1 GiB
+		perMillionMiB: 369  // 0.36 GiB per 10^6 sequences
+	},
+	// MMseqs2 with -k 5 (peptide-guard or high-precision arguments), measured on real CDR3s:
+	// peptide 10^6 passed at 8 GiB with uncapped wall, 3.79M peaked at 17.9 GiB RSS uncapped;
+	// high precision 10^6 passed at 8 GiB with uncapped wall (44 GiB RSS uncapped)
+	mmseqsShortK: {
+		tag: "fasta",
+		bytesPerRow: fastaBytesPerSeq,
+		interceptMiB: 0,
+		perMillionMiB: 8192 // 8 GiB per 10^6 sequences
+	},
+	processResults: {
+		tag: "cloneTable",
+		bytesPerRow: cloneTableBytesPerRow,
+		interceptMiB: 512,  // 0.5 GiB
+		perMillionMiB: 1639 // 1.6 GiB per 10^6 rows
+	},
+	prepareFasta: {
+		tag: "seqTable",
+		bytesPerRow: seqTableBytesPerRow,
+		interceptMiB: 103,  // 0.1 GiB
+		perMillionMiB: 564  // 0.55 GiB per 10^6 rows
+	}
+}
+
+// ramFormula returns the exec.formula request of a step; the step's input file
+// must be added with { tag: <step tag> }.
+ramFormula := func(stepName) {
+	s := steps[stepName]
+	needMiB := f.size(s.tag).
+		dividedBy(s.bytesPerRow).
+		times(s.perMillionMiB).
+		dividedBy(1000000).
+		plus(s.interceptMiB)
+	return needMiB.times(f.mib(needMultiple)).atLeast(f.gib(floorGiB))
+}
+
+// ram returns the .resources() ram of a step: the Memory setting in GiB when
+// set, else the formula.
+ram := func(stepName, memGiB) {
+	if !is_undefined(memGiB) {
+		return string(int(memGiB)) + "GiB"
+	}
+	return ramFormula(stepName)
+}
+
+export {
+	steps: steps,
+	ram: ram,
+	ramFormula: ramFormula
+}
