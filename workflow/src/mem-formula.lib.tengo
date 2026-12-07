@@ -6,14 +6,9 @@
 //
 // No ceiling. The block Memory setting, when set, replaces the formula of every step.
 
-exec := import("@platforma-sdk/workflow-tengo:exec")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
 
-f := exec.formula
-
-// Request floor of every step, GiB.
 floorGiB := 4
-
-// Request = this multiple of the measured need.
 needMultiple := 2
 
 // Bytes per row of each input, measured on real CDR3 aa (one chain) with
@@ -76,19 +71,6 @@ ramFormula := func(stepName, ...extraNeedMiB) {
 	return needMiB.times(f.mib(needMultiple)).atLeast(f.gib(floorGiB))
 }
 
-// processResultsRam is the process-results .resources() ram: the Memory setting
-// in GiB when set, else the formula; a gapped nucleotide MSA adds
-// nucleotideMsaNeedMiB. centroidAlignment "auto" can resolve to gapped.
-processResultsRam := func(sequenceAlphabet, centroidAlignment, memGiB) {
-	if !is_undefined(memGiB) {
-		return string(int(memGiB)) + "GiB"
-	}
-	if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
-		return ramFormula("processResults", nucleotideMsaNeedMiB)
-	}
-	return ramFormula("processResults")
-}
-
 // ram returns the .resources() ram of a step: the Memory setting in GiB when
 // set, else the formula.
 ram := func(stepName, memGiB) {
@@ -96,6 +78,16 @@ ram := func(stepName, memGiB) {
 		return string(int(memGiB)) + "GiB"
 	}
 	return ramFormula(stepName)
+}
+
+// processResultsRam is the process-results .resources() ram: as ram, but a
+// gapped nucleotide MSA adds nucleotideMsaNeedMiB to the formula.
+// centroidAlignment "auto" can resolve to gapped.
+processResultsRam := func(sequenceAlphabet, centroidAlignment, memGiB) {
+	if is_undefined(memGiB) && sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
+		return ramFormula("processResults", nucleotideMsaNeedMiB)
+	}
+	return ram("processResults", memGiB)
 }
 
 export {

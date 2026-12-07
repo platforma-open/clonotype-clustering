@@ -104,9 +104,6 @@ self.body(func(inputs) {
     isSingleCell := inputs.isSingleCell
     perChainTrim := isSingleCell && len(sequencesRef) > 1
 
-	// Block Memory setting, GiB; replaces the MMseqs2 size formula when set
-	memGiB := inputs.mem
-
 	if string(inputs.emptyOrNot.getData()) == "empty" {
 		// Create empty files with proper column headers
 		numSequences := len(sequencesRef)
@@ -168,7 +165,7 @@ self.body(func(inputs) {
         fastaBuilder := exec.builder().
             name("prepare-fasta").
             software(prepareFastaSw).
-            resources({ onCPU: { cpu: 1, ram: memf.ram("prepareFasta", memGiB) } }).
+            resources({ onCPU: { cpu: 1, ram: memf.ram("prepareFasta", inputs.mem) } }).
             addFile("input.tsv", seqTable, { tag: "seqTable" }).
             arg("--trim-start").arg(string(trimStart)).
             arg("--trim-end").arg(string(trimEnd))
@@ -214,7 +211,7 @@ self.body(func(inputs) {
         mmseqsBuilder := exec.builder().
             name("mmseqs-cluster").
             software(mmseqsSw).
-            resources({ onCPU: { cpu: cpu, ram: memf.ram(mmseqsMemStep, memGiB) } }).
+            resources({ onCPU: { cpu: cpu, ram: memf.ram(mmseqsMemStep, inputs.mem) } }).
             printErrStreamToStdout().
             arg(clusteringTool).
             arg("input.fasta").
@@ -282,7 +279,7 @@ self.body(func(inputs) {
         resultBuilder := exec.builder().
             name("process-results").
             software(processResultsSw).
-            resources({ onCPU: { cpu: 8, ram: memf.processResultsRam(sequenceAlphabet, centroidAlignment, memGiB) } }).
+            resources({ onCPU: { cpu: 8, ram: memf.processResultsRam(sequenceAlphabet, centroidAlignment, inputs.mem) } }).
             addFile("clusters.tsv", clusters).
             addFile("cloneTable.tsv", cloneTable, { tag: "cloneTable" }).
             addFile("dedup_mapping.tsv", fasta.getFile("dedup_mapping.tsv")).
