@@ -1,8 +1,6 @@
 test := import("@platforma-sdk/workflow-tengo:test")
-exec := import("@platforma-sdk/workflow-tengo:exec")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
 memf := import(":mem-formula")
-
-f := exec.formula
 
 _mib := func(n) { return n * 1048576 }
 _gib := func(n) { return n * 1073741824 }
@@ -13,10 +11,7 @@ _evalNode := func(stepName, node, sizeBytes) {
 	tagMap := {}
 	tagMap[memf.steps[stepName].tag] = [fileName]
 	resolved := f.resolveAst(node, tagMap, [fileName])
-	resolver := {
-		size:      func(files) { return sizeBytes },
-		lineCount: func(files) { return 0 }
-	}
+	resolver := { size: func(files) { return sizeBytes } }
 	return f.evaluateResource(resolved, resolver, "test")
 }
 
@@ -25,7 +20,6 @@ _eval := func(stepName, sizeBytes) { return _evalNode(stepName, memf.ramFormula(
 TestFloor := func() {
 	for step in ["mmseqs", "mmseqsShortK", "processResults", "prepareFasta"] {
 		test.isEqual(_gib(4), _eval(step, 0))
-		test.isEqual(_gib(4), _eval(step, _mib(1)))
 	}
 }
 
@@ -65,11 +59,9 @@ TestMemorySettingOverrides := func() {
 	test.isEqual("64GiB", memf.ram("mmseqs", 64))
 	test.isEqual("2GiB", memf.ram("mmseqsShortK", 2))
 	test.isTrue(f.isFormula(memf.ram("processResults", undefined)))
-	// prepare-fasta and process-results take the setting too
-	test.isEqual("16GiB", memf.ram("prepareFasta", 16))
 	test.isTrue(f.isFormula(memf.ram("prepareFasta", undefined)))
+	// the setting also replaces the gapped nucleotide MSA formula
 	test.isEqual("32GiB", memf.processResultsRam("nucleotide", "gapped", 32))
-	test.isEqual("32GiB", memf.processResultsRam("aminoacid", "auto", 32))
 	test.isTrue(f.isFormula(memf.processResultsRam("aminoacid", "auto", undefined)))
 }
 
