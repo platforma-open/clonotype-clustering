@@ -515,8 +515,9 @@ const clusterAxis = computed<AxisId>(() => {
           :maxValue="1012"
         >
           <template #tooltip>
-            Memory for the MMseqs2 clustering step. When empty, it requests memory from its input
-            size.
+            Memory for the FASTA preparation, MMseqs2 clustering and result processing steps. When
+            set, it replaces the automatic size; when empty, each step requests memory from its
+            input size.
           </template>
         </PlNumberField>
 

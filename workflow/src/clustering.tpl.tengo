@@ -168,7 +168,7 @@ self.body(func(inputs) {
         fastaBuilder := exec.builder().
             name("prepare-fasta").
             software(prepareFastaSw).
-            resources({ onCPU: { cpu: 1, ram: memf.ramFormula("prepareFasta") } }).
+            resources({ onCPU: { cpu: 1, ram: memf.ram("prepareFasta", memGiB) } }).
             addFile("input.tsv", seqTable, { tag: "seqTable" }).
             arg("--trim-start").arg(string(trimStart)).
             arg("--trim-end").arg(string(trimEnd))
@@ -282,7 +282,7 @@ self.body(func(inputs) {
         resultBuilder := exec.builder().
             name("process-results").
             software(processResultsSw).
-            resources({ onCPU: { cpu: 8, ram: memf.processResultsRam(sequenceAlphabet, centroidAlignment) } }).
+            resources({ onCPU: { cpu: 8, ram: memf.processResultsRam(sequenceAlphabet, centroidAlignment, memGiB) } }).
             addFile("clusters.tsv", clusters).
             addFile("cloneTable.tsv", cloneTable, { tag: "cloneTable" }).
             addFile("dedup_mapping.tsv", fasta.getFile("dedup_mapping.tsv")).

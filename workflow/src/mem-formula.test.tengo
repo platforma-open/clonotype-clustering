@@ -65,13 +65,19 @@ TestMemorySettingOverrides := func() {
 	test.isEqual("64GiB", memf.ram("mmseqs", 64))
 	test.isEqual("2GiB", memf.ram("mmseqsShortK", 2))
 	test.isTrue(f.isFormula(memf.ram("processResults", undefined)))
+	// prepare-fasta and process-results take the setting too
+	test.isEqual("16GiB", memf.ram("prepareFasta", 16))
+	test.isTrue(f.isFormula(memf.ram("prepareFasta", undefined)))
+	test.isEqual("32GiB", memf.processResultsRam("nucleotide", "gapped", 32))
+	test.isEqual("32GiB", memf.processResultsRam("aminoacid", "auto", 32))
+	test.isTrue(f.isFormula(memf.processResultsRam("aminoacid", "auto", undefined)))
 }
 
 TestProcessResultsNucleotideMsa := func() {
 	// gapped nucleotide MSA adds 10 GiB to the need: 10^6 rows -> 2 x (0.5 + 1.6 + 10) GiB
-	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "auto"), 75 * 1000000))
-	test.isEqual(_mib(2 * (512 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped"), 0))
+	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "auto", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", undefined), 0))
 	// ungapped nucleotide and amino acid keep the table-only formula
-	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("nucleotide", "ungapped"), 75 * 1000000))
-	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("aminoacid", "gapped"), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("nucleotide", "ungapped", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("aminoacid", "gapped", undefined), 75 * 1000000))
 }
