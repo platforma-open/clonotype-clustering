@@ -5,4 +5,4 @@
 "@platforma-open/milaboratories.clonotype-clustering.software": patch
 ---
 
-Clustering steps request memory from their input size; the Memory setting, when set, replaces the request of the MMseqs2 step.
+Clustering steps request memory from their input size; the Memory setting, when set, replaces the automatic size of the FASTA preparation, MMseqs2 and result processing steps.

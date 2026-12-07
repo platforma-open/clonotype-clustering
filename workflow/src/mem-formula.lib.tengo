@@ -4,7 +4,7 @@
 //     rows    = size(tag) / bytesPerRow
 //     request = max(4 GiB, 2 x need)
 //
-// No ceiling. The block Memory setting replaces the MMseqs2 formula when set.
+// No ceiling. The block Memory setting, when set, replaces the formula of every step.
 
 exec := import("@platforma-sdk/workflow-tengo:exec")
 
@@ -17,7 +17,7 @@ floorGiB := 4
 needMultiple := 2
 
 // Bytes per row of each input, measured on real CDR3 aa (one chain) with
-// MiXCR-style 20-character clonotype keys and 24-character sample ids.
+// MiXCR-style 21-character clonotype keys and 24-character sample ids.
 // Longer sequences, nucleotide input or a second chain give more bytes per row,
 // so the request grows faster than the need there.
 seqTableBytesPerRow := 39   // prepare-fasta input.tsv: clonotypeKey, sequence_N
@@ -76,9 +76,13 @@ ramFormula := func(stepName, ...extraNeedMiB) {
 	return needMiB.times(f.mib(needMultiple)).atLeast(f.gib(floorGiB))
 }
 
-// processResultsRam is the process-results request; a gapped nucleotide MSA adds
+// processResultsRam is the process-results .resources() ram: the Memory setting
+// in GiB when set, else the formula; a gapped nucleotide MSA adds
 // nucleotideMsaNeedMiB. centroidAlignment "auto" can resolve to gapped.
-processResultsRam := func(sequenceAlphabet, centroidAlignment) {
+processResultsRam := func(sequenceAlphabet, centroidAlignment, memGiB) {
+	if !is_undefined(memGiB) {
+		return string(int(memGiB)) + "GiB"
+	}
 	if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
 		return ramFormula("processResults", nucleotideMsaNeedMiB)
 	}
