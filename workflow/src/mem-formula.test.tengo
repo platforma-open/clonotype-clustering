@@ -1,0 +1,75 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
+memf := import(":mem-formula")
+
+_mib := func(n) { return n * 1048576 }
+_gib := func(n) { return n * 1073741824 }
+
+// Evaluate a step's formula against one fake input file of sizeBytes.
+_evalNode := func(stepName, node, sizeBytes) {
+	fileName := "input"
+	tagMap := {}
+	tagMap[memf.steps[stepName].tag] = [fileName]
+	resolved := f.resolveAst(node, tagMap, [fileName])
+	resolver := { size: func(files) { return sizeBytes } }
+	return f.evaluateResource(resolved, resolver, "test")
+}
+
+_eval := func(stepName, sizeBytes) { return _evalNode(stepName, memf.ramFormula(stepName), sizeBytes) }
+
+TestFloor := func() {
+	for step in ["mmseqs", "mmseqsShortK", "processResults", "prepareFasta"] {
+		test.isEqual(_gib(4), _eval(step, 0))
+	}
+}
+
+TestMmseqs := func() {
+	// 10^6 CDR3 sequences of 42 bytes: need 1.36 GiB, request at the floor
+	test.isEqual(_gib(4), _eval("mmseqs", 42 * 1000000))
+	// 10^7 CDR3: need 4.6 GiB, request 9.2 GiB
+	test.isEqual(_mib(2 * (1024 + 3690)), _eval("mmseqs", 42 * 10000000))
+	// 10^7 VH sequences of 147 bytes count as 3.5 x 10^7: request 27.2 GiB
+	test.isEqual(_mib(2 * (1024 + 12915)), _eval("mmseqs", 147 * 10000000))
+}
+
+TestMmseqsShortK := func() {
+	// 10^6 CDR3 sequences of 42 bytes: need 8 GiB, request 16 GiB
+	test.isEqual(_gib(16), _eval("mmseqsShortK", 42 * 1000000))
+	// 3.79 x 10^6: need 30.3 GiB, request 60.6 GiB
+	test.isEqual(_mib(2 * 31048), _eval("mmseqsShortK", 42 * 3790000))
+	// 10^7: request 160 GiB; no ceiling
+	test.isEqual(_gib(160), _eval("mmseqsShortK", 42 * 10000000))
+}
+
+TestProcessResults := func() {
+	// 10^6 rows of 75 bytes: need 0.5 + 1.6 = 2.1 GiB, request 4.2 GiB
+	test.isEqual(_mib(2 * (512 + 1639)), _eval("processResults", 75 * 1000000))
+	// 10^7 rows: need 16.5 GiB (measured peaks 12.6 to 16.3)
+	test.isEqual(_mib(2 * (512 + 16390)), _eval("processResults", 75 * 10000000))
+}
+
+TestPrepareFasta := func() {
+	// 10^6 rows of 39 bytes: need 0.65 GiB, below the floor
+	test.isEqual(_gib(4), _eval("prepareFasta", 39 * 1000000))
+	// 10^7 rows: need 5.6 GiB (measured peaks 2.6 CDR3, 5.4 VH)
+	test.isEqual(_mib(2 * (103 + 5640)), _eval("prepareFasta", 39 * 10000000))
+}
+
+TestMemorySettingOverrides := func() {
+	test.isEqual("64GiB", memf.ram("mmseqs", 64))
+	test.isEqual("2GiB", memf.ram("mmseqsShortK", 2))
+	test.isTrue(f.isFormula(memf.ram("processResults", undefined)))
+	test.isTrue(f.isFormula(memf.ram("prepareFasta", undefined)))
+	// the setting also replaces the gapped nucleotide MSA formula
+	test.isEqual("32GiB", memf.processResultsRam("nucleotide", "gapped", 32))
+	test.isTrue(f.isFormula(memf.processResultsRam("aminoacid", "auto", undefined)))
+}
+
+TestProcessResultsNucleotideMsa := func() {
+	// gapped nucleotide MSA adds 10 GiB to the need: 10^6 rows -> 2 x (0.5 + 1.6 + 10) GiB
+	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "auto", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", undefined), 0))
+	// ungapped nucleotide and amino acid keep the table-only formula
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("nucleotide", "ungapped", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("aminoacid", "gapped", undefined), 75 * 1000000))
+}

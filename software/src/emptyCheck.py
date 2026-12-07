@@ -15,8 +15,8 @@ def main():
                         help='Directory to save output files (default: current directory)')
     args = parser.parse_args()
 
-    # Open input file
-    df_input = pd.read_csv(args.input, sep=args.input_separator, dtype=str)
+    # One data row decides emptiness; memory stays flat in table size.
+    df_input = pd.read_csv(args.input, sep=args.input_separator, dtype=str, nrows=1)
 
     # Check if input table is empty
     fileContent = "empty"
