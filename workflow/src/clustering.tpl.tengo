@@ -282,7 +282,7 @@ self.body(func(inputs) {
         resultBuilder := exec.builder().
             name("process-results").
             software(processResultsSw).
-            resources({ onCPU: { cpu: 8, ram: memf.ramFormula("processResults") } }).
+            resources({ onCPU: { cpu: 8, ram: memf.processResultsRam(sequenceAlphabet, centroidAlignment) } }).
             addFile("clusters.tsv", clusters).
             addFile("cloneTable.tsv", cloneTable, { tag: "cloneTable" }).
             addFile("dedup_mapping.tsv", fasta.getFile("dedup_mapping.tsv")).
