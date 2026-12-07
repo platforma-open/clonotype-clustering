@@ -57,16 +57,32 @@ steps := {
 	}
 }
 
+// process-results with a gapped nucleotide MSA: kalign aligns one cluster at a time,
+// up to MSA_MAX_DISTINCT (1,000) distinct sequences. Measured with kalign-python 3.6.0
+// on 1,000 distinct nucleotide sequences: 1.4 GiB at 60 nt, 5.2 at 300, 8.5 at 450,
+// 9.4 at 750. Added to the need; independent of the table size.
+nucleotideMsaNeedMiB := 10240 // 10 GiB
+
 // ramFormula returns the exec.formula request of a step; the step's input file
-// must be added with { tag: <step tag> }.
-ramFormula := func(stepName) {
+// must be added with { tag: <step tag> }. extraNeedMiB adds a fixed term to the need.
+ramFormula := func(stepName, ...extraNeedMiB) {
 	s := steps[stepName]
+	extra := len(extraNeedMiB) > 0 ? extraNeedMiB[0] : 0
 	needMiB := f.size(s.tag).
 		dividedBy(s.bytesPerRow).
 		times(s.perMillionMiB).
 		dividedBy(1000000).
-		plus(s.interceptMiB)
+		plus(s.interceptMiB + extra)
 	return needMiB.times(f.mib(needMultiple)).atLeast(f.gib(floorGiB))
+}
+
+// processResultsRam is the process-results request; a gapped nucleotide MSA adds
+// nucleotideMsaNeedMiB. centroidAlignment "auto" can resolve to gapped.
+processResultsRam := func(sequenceAlphabet, centroidAlignment) {
+	if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
+		return ramFormula("processResults", nucleotideMsaNeedMiB)
+	}
+	return ramFormula("processResults")
 }
 
 // ram returns the .resources() ram of a step: the Memory setting in GiB when
@@ -81,5 +97,6 @@ ram := func(stepName, memGiB) {
 export {
 	steps: steps,
 	ram: ram,
-	ramFormula: ramFormula
+	ramFormula: ramFormula,
+	processResultsRam: processResultsRam
 }

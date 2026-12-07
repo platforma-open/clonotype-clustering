@@ -8,9 +8,8 @@ _mib := func(n) { return n * 1048576 }
 _gib := func(n) { return n * 1073741824 }
 
 // Evaluate a step's formula against one fake input file of sizeBytes.
-_eval := func(stepName, sizeBytes) {
+_evalNode := func(stepName, node, sizeBytes) {
 	fileName := "input"
-	node := memf.ramFormula(stepName)
 	tagMap := {}
 	tagMap[memf.steps[stepName].tag] = [fileName]
 	resolved := f.resolveAst(node, tagMap, [fileName])
@@ -20,6 +19,8 @@ _eval := func(stepName, sizeBytes) {
 	}
 	return f.evaluateResource(resolved, resolver, "test")
 }
+
+_eval := func(stepName, sizeBytes) { return _evalNode(stepName, memf.ramFormula(stepName), sizeBytes) }
 
 TestFloor := func() {
 	for step in ["mmseqs", "mmseqsShortK", "processResults", "prepareFasta"] {
@@ -64,4 +65,13 @@ TestMemorySettingOverrides := func() {
 	test.isEqual("64GiB", memf.ram("mmseqs", 64))
 	test.isEqual("2GiB", memf.ram("mmseqsShortK", 2))
 	test.isTrue(f.isFormula(memf.ram("processResults", undefined)))
+}
+
+TestProcessResultsNucleotideMsa := func() {
+	// gapped nucleotide MSA adds 10 GiB to the need: 10^6 rows -> 2 x (0.5 + 1.6 + 10) GiB
+	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "auto"), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped"), 0))
+	// ungapped nucleotide and amino acid keep the table-only formula
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("nucleotide", "ungapped"), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("aminoacid", "gapped"), 75 * 1000000))
 }
