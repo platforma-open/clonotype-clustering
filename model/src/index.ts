@@ -23,6 +23,7 @@ import {
   splitByAxes,
 } from "@platforma-sdk/model";
 import { kind } from "@platforma-open/milaboratories.clonotype-clustering.kind";
+import { applyParams, defaultSettings, templateParams } from "./params";
 export type * from "@milaboratories/helpers";
 
 /** Map user-facing similarity type to mmseqs2 similarity type */
@@ -185,8 +186,6 @@ function splitPerSample(columns: ColumnRecipe[]): ColumnRecipe[] | undefined {
   return splitByAxes(columns, [{ idx: 0 }]);
 }
 
-const defaultSimilarityType = similarityTypeOptions[3];
-
 const dataModel = new DataModelBuilder({ kind })
   .from<BlockDataV1>("v1")
   .upgradeLegacy<OldArgs, OldUiState>(({ args, uiState }) => ({
@@ -211,28 +210,11 @@ const dataModel = new DataModelBuilder({ kind })
     ...rest,
     subtitleLabel: "",
   }))
-  // `params` is absent when a block is created by hand rather than from a
-  // template, so every field the contract carries keeps its own default.
-  .init(({ params }) => ({
-    ...params,
-    customBlockLabel: params?.customBlockLabel ?? "",
+  // The defaults only: the block declares `applyParams`, so a block created from params is
+  // `applyParams(defaults, params)` and `init` never sees them.
+  .init(() => ({
+    ...defaultSettings(),
     subtitleLabel: "",
-    sequencesRef: params?.sequencesRef ?? [],
-    sequenceType: params?.sequenceType ?? "aminoacid",
-    identity: params?.identity ?? 0.8,
-    similarityType: params?.similarityType ?? defaultSimilarityType.value,
-    coverageThreshold: params?.coverageThreshold ?? 0.8, // default value matching MMseqs2 default
-    coverageMode: params?.coverageMode ?? 0, // default to coverage of query and target
-    highPrecision: params?.highPrecision ?? false, // default to off, can be enabled manually in advanced settings
-    trimStart: params?.trimStart ?? 0, // default to no trimming from start
-    trimEnd: params?.trimEnd ?? 0, // default to no trimming from end
-    clusteringTool: params?.clusteringTool ?? "easy-cluster",
-    consensusThreshold: params?.consensusThreshold ?? 0.6, // default majority threshold for the theoretical centroid
-    gapThreshold: params?.gapThreshold ?? 0.5, // HMMER --symfrac 0.5 default, stated in gap terms
-    // Resolved in the workflow: ungapped for a peptide library of one length, else gapped
-    centroidAlignment: params?.centroidAlignment ?? "auto",
-    weightByAbundance: params?.weightByAbundance ?? false, // default to equal-weight centroid (abundance ignored)
-    generateDataset: params?.generateDataset ?? false, // off by default; peptide inputs only
     tableState: createPlDataTableStateV2(),
     graphStateBubble: {
       title: "Most abundant clusters",
@@ -271,36 +253,9 @@ const DATASET_KEY_AXES: ReadonlySet<string> = new Set([
 
 export const platforma = BlockModelV3.create({ dataModel, kind })
 
-  // Inverse of `init` — the same fields, projected back out for template export.
-  // The table's grid state, the two graph states and the alignment model are
-  // view state and never cross the boundary. The block holds no file handles, so
-  // nothing here is bound to the machine it was exported from.
-  .templateParams((data) => ({
-    datasetRef: data.datasetRef,
-    filterRef: data.filterRef,
-    sequencesRef: data.sequencesRef,
-    sequenceType: data.sequenceType,
+  .templateParams(templateParams)
 
-    identity: data.identity,
-    similarityType: data.similarityType,
-    coverageThreshold: data.coverageThreshold,
-    coverageMode: data.coverageMode,
-    highPrecision: data.highPrecision,
-    trimStart: data.trimStart,
-    trimEnd: data.trimEnd,
-    clusteringTool: data.clusteringTool,
-
-    consensusThreshold: data.consensusThreshold,
-    gapThreshold: data.gapThreshold,
-    centroidAlignment: data.centroidAlignment,
-    weightByAbundance: data.weightByAbundance,
-    generateDataset: data.generateDataset,
-
-    mem: data.mem,
-    cpu: data.cpu,
-
-    customBlockLabel: data.customBlockLabel,
-  }))
+  .applyParams(applyParams)
 
   .args((data) => {
     if (!data.datasetRef) throw new Error("Dataset is required");
