@@ -1,5 +1,15 @@
 # @platforma-open/milaboratories.clonotype-clustering.model
 
+## 4.10.0
+
+### Minor Changes
+
+- 659027d: The block declares `applyParams`: params from a template or an agent set the clustering settings and inputs and keep the table, graph and alignment view state.
+
+### Patch Changes
+
+- 947fe98: Update the Platforma SDK to 1.97.
+
 ## 4.9.0
 
 ### Minor Changes

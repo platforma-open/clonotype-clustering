@@ -1,5 +1,14 @@
 # @platforma-open/milaboratories.clonotype-clustering.ui
 
+## 4.10.0
+
+### Patch Changes
+
+- 947fe98: Update the Platforma SDK to 1.97.
+- Updated dependencies [659027d]
+- Updated dependencies [947fe98]
+  - @platforma-open/milaboratories.clonotype-clustering.model@4.10.0
+
 ## 4.9.0
 
 ### Minor Changes

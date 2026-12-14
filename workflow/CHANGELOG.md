@@ -1,5 +1,7 @@
 # @platforma-open/milaboratories.clonotype-clustering.workflow
 
+## 4.10.0
+
 ## 4.9.0
 
 ### Minor Changes
