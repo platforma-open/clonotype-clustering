@@ -21,16 +21,6 @@ retryNeedMultiple := 1.4
 // The steps run on the default queue.
 queue := "heavy"
 
-// retries returns true where the backend retries an OOM on the steps' queue.
-retries := func() {
-	return limits.oomFallbacksSupported(queue)
-}
-
-// _retry is the optional retry argument of the functions below, retries() when not given.
-_retry := func(retry) {
-	return len(retry) > 0 ? retry[0] : retries()
-}
-
 // Bytes per row of each input, measured on real CDR3 aa (one chain) with
 // MiXCR-style 21-character clonotype keys and 24-character sample ids.
 // Longer sequences, nucleotide input or a second chain give more bytes per row,
@@ -138,35 +128,50 @@ _atLeastSetting := func(formula, stepName, memGiB) {
 	return formula.staticFallback(string(_fallbackMiB(stepName, memGiB)) + "MiB")
 }
 
-// ram returns the .resources() ram of a step: its formula, raised to its share
-// of the Memory setting when that is set. retry, for tests, replaces retries().
-ram := func(stepName, memGiB, ...retry) {
-	return _atLeastSetting(ramFormula(stepName, _retry(retry)), stepName, memGiB)
+// forBackend returns the requests and the OOM retry of the steps on a backend: canRetry(queue)
+// is true where the backend retries an OOM on that queue. It is asked once, so a step gets the
+// smaller request exactly when it also gets oomRetry().
+//
+//   ram(stepName, memGiB)       its formula, raised to its share of the Memory setting when set
+//   processResultsRam(sequenceAlphabet, centroidAlignment, memGiB)
+//                               as ram, but a gapped nucleotide MSA adds nucleotideMsaNeedMiB;
+//                               centroidAlignment "auto" can resolve to gapped
+//   retryOnOom(builder)         calls builder.oomRetry() where the backend retries
+forBackend := func(canRetry) {
+	retry := canRetry(queue) == true
+	ram := func(stepName, memGiB) {
+		return _atLeastSetting(ramFormula(stepName, retry), stepName, memGiB)
+	}
+	return {
+		ram: ram,
+		processResultsRam: func(sequenceAlphabet, centroidAlignment, memGiB) {
+			if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
+				return _atLeastSetting(ramFormula("processResults", retry, nucleotideMsaNeedMiB), "processResults", memGiB)
+			}
+			return ram("processResults", memGiB)
+		},
+		retryOnOom: func(builder) {
+			if retry {
+				builder.oomRetry()
+			}
+			return builder
+		}
+	}
 }
 
-// processResultsRam is the process-results .resources() ram: as ram, but a
-// gapped nucleotide MSA adds nucleotideMsaNeedMiB to the formula.
-// centroidAlignment "auto" can resolve to gapped.
-processResultsRam := func(sequenceAlphabet, centroidAlignment, memGiB, ...retry) {
-	if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
-		return _atLeastSetting(ramFormula("processResults", _retry(retry), nucleotideMsaNeedMiB), "processResults", memGiB)
-	}
-	return ram("processResults", memGiB, _retry(retry))
-}
-
-// retryOnOom makes a step sized by ram or processResultsRam retry an OOM where retries() holds.
-retryOnOom := func(builder) {
-	if retries() {
-		builder.oomRetry()
-	}
-	return builder
+// _backend is forBackend for the backend the workflow runs on.
+_backend := func() {
+	return forBackend(limits.oomFallbacksSupported)
 }
 
 export {
 	steps: steps,
 	settingDivisor: settingDivisor,
-	ram: ram,
 	ramFormula: ramFormula,
-	processResultsRam: processResultsRam,
-	retryOnOom: retryOnOom
+	forBackend: forBackend,
+	ram: func(stepName, memGiB) { return _backend().ram(stepName, memGiB) },
+	processResultsRam: func(sequenceAlphabet, centroidAlignment, memGiB) {
+		return _backend().processResultsRam(sequenceAlphabet, centroidAlignment, memGiB)
+	},
+	retryOnOom: func(builder) { return _backend().retryOnOom(builder) }
 }
