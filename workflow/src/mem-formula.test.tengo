@@ -2,6 +2,9 @@ test := import("@platforma-sdk/workflow-tengo:test")
 f := import("@platforma-sdk/workflow-tengo:exec.formula")
 memf := import(":mem-formula")
 
+// A backend without OOM retry
+noRetry := memf.forBackend(func(queue) { return false })
+
 _mib := func(n) { return n * 1048576 }
 _gib := func(n) { return n * 1073741824 }
 
@@ -15,7 +18,7 @@ _evalNode := func(stepName, node, sizeBytes) {
 	return f.evaluateResource(resolved, resolver, "test")
 }
 
-_eval := func(stepName, sizeBytes) { return _evalNode(stepName, memf.ramFormula(stepName), sizeBytes) }
+_eval := func(stepName, sizeBytes) { return _evalNode(stepName, memf.ramFormula(stepName, false), sizeBytes) }
 
 TestFloor := func() {
 	for step in ["mmseqs", "mmseqsShortK", "processResults", "prepareFasta"] {
@@ -57,54 +60,95 @@ TestPrepareFasta := func() {
 
 TestMemorySettingIsAMinimum := func() {
 	// empty setting: the formula alone
-	test.isEqual(_gib(4), _evalNode("mmseqs", memf.ram("mmseqs", undefined), 0))
+	test.isEqual(_gib(4), _evalNode("mmseqs", noRetry.ram("mmseqs", undefined), 0))
 	// MMseqs2 takes the whole setting, where it is above the formula
-	test.isEqual(_gib(64), _evalNode("mmseqs", memf.ram("mmseqs", 64), 42 * 1000000))
-	test.isEqual(_gib(512), _evalNode("mmseqsShortK", memf.ram("mmseqsShortK", 512), 42 * 1000000))
+	test.isEqual(_gib(64), _evalNode("mmseqs", noRetry.ram("mmseqs", 64), 42 * 1000000))
+	test.isEqual(_gib(512), _evalNode("mmseqsShortK", noRetry.ram("mmseqsShortK", 512), 42 * 1000000))
 	// a setting below the formula does not lower the request: 10^6 short-k sequences ask 16 GiB
-	test.isEqual(_gib(16), _evalNode("mmseqsShortK", memf.ram("mmseqsShortK", 2), 42 * 1000000))
-	test.isEqual(_gib(4), _evalNode("mmseqs", memf.ram("mmseqs", 2), 0))
+	test.isEqual(_gib(16), _evalNode("mmseqsShortK", noRetry.ram("mmseqsShortK", 2), 42 * 1000000))
+	test.isEqual(_gib(4), _evalNode("mmseqs", noRetry.ram("mmseqs", 2), 0))
 	// result processing takes half the setting, FASTA preparation a quarter
-	test.isEqual(_gib(256), _evalNode("processResults", memf.ram("processResults", 512), 75 * 1000000))
-	test.isEqual(_gib(128), _evalNode("prepareFasta", memf.ram("prepareFasta", 512), 39 * 1000000))
-	test.isEqual(_gib(16), _evalNode("prepareFasta", memf.ram("prepareFasta", 64), 39 * 1000000))
+	test.isEqual(_gib(256), _evalNode("processResults", noRetry.ram("processResults", 512), 75 * 1000000))
+	test.isEqual(_gib(128), _evalNode("prepareFasta", noRetry.ram("prepareFasta", 512), 39 * 1000000))
+	test.isEqual(_gib(16), _evalNode("prepareFasta", noRetry.ram("prepareFasta", 64), 39 * 1000000))
 	// setting 8: shares of 4 and 2 GiB are at or below the formula
-	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.ram("processResults", 8), 75 * 1000000))
-	test.isEqual(_gib(4), _evalNode("prepareFasta", memf.ram("prepareFasta", 8), 39 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", noRetry.ram("processResults", 8), 75 * 1000000))
+	test.isEqual(_gib(4), _evalNode("prepareFasta", noRetry.ram("prepareFasta", 8), 39 * 1000000))
 	// the gapped nucleotide MSA formula is raised the same way, and not replaced
-	test.isEqual(_gib(32), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", 64), 75 * 1000000))
-	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", 32), 75 * 1000000))
+	test.isEqual(_gib(32), _evalNode("processResults", noRetry.processResultsRam("nucleotide", "gapped", 64), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", noRetry.processResultsRam("nucleotide", "gapped", 32), 75 * 1000000))
 }
 
 TestProcessResultsNucleotideMsa := func() {
 	// gapped nucleotide MSA adds 10 GiB to the need: 10^6 rows -> 2 x (0.5 + 1.6 + 10) GiB
-	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "auto", undefined), 75 * 1000000))
-	test.isEqual(_mib(2 * (512 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", undefined), 0))
+	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", noRetry.processResultsRam("nucleotide", "auto", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 10240)), _evalNode("processResults", noRetry.processResultsRam("nucleotide", "gapped", undefined), 0))
 	// ungapped nucleotide and amino acid keep the table-only formula
-	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("nucleotide", "ungapped", undefined), 75 * 1000000))
-	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("aminoacid", "gapped", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", noRetry.processResultsRam("nucleotide", "ungapped", undefined), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", noRetry.processResultsRam("aminoacid", "gapped", undefined), 75 * 1000000))
 }
 
 TestStaticFallback := func() {
 	// field empty: the fixed requests the block made before the formulas
-	test.isEqual("32768MiB", f.fallbackOf(memf.ram("mmseqs", undefined)))
-	test.isEqual("32768MiB", f.fallbackOf(memf.ram("mmseqsShortK", undefined)))
-	test.isEqual("32768MiB", f.fallbackOf(memf.ram("processResults", undefined)))
-	test.isEqual("16384MiB", f.fallbackOf(memf.ram("prepareFasta", undefined)))
-	test.isEqual("32768MiB", f.fallbackOf(memf.processResultsRam("nucleotide", "gapped", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(noRetry.ram("mmseqs", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(noRetry.ram("mmseqsShortK", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(noRetry.ram("processResults", undefined)))
+	test.isEqual("16384MiB", f.fallbackOf(noRetry.ram("prepareFasta", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(noRetry.processResultsRam("nucleotide", "gapped", undefined)))
 	// field set: MMseqs2 takes it as given, the others the larger of the fixed request and their share
-	test.isEqual("8192MiB", f.fallbackOf(memf.ram("mmseqs", 8)))
-	test.isEqual("524288MiB", f.fallbackOf(memf.ram("mmseqs", 512)))
-	test.isEqual("32768MiB", f.fallbackOf(memf.ram("processResults", 8)))
-	test.isEqual("262144MiB", f.fallbackOf(memf.ram("processResults", 512)))
-	test.isEqual("16384MiB", f.fallbackOf(memf.ram("prepareFasta", 8)))
-	test.isEqual("131072MiB", f.fallbackOf(memf.ram("prepareFasta", 512)))
+	test.isEqual("8192MiB", f.fallbackOf(noRetry.ram("mmseqs", 8)))
+	test.isEqual("524288MiB", f.fallbackOf(noRetry.ram("mmseqs", 512)))
+	test.isEqual("32768MiB", f.fallbackOf(noRetry.ram("processResults", 8)))
+	test.isEqual("262144MiB", f.fallbackOf(noRetry.ram("processResults", 512)))
+	test.isEqual("16384MiB", f.fallbackOf(noRetry.ram("prepareFasta", 8)))
+	test.isEqual("131072MiB", f.fallbackOf(noRetry.ram("prepareFasta", 512)))
 }
 
 TestFractionalAndOddMemorySetting := func() {
 	// 7 GiB halved is 3584 MiB, below the 4 GiB floor; 9 GiB halved is 4608 MiB
-	test.isEqual(_gib(4), _evalNode("processResults", memf.ram("processResults", 7), 0))
-	test.isEqual(_mib(4608), _evalNode("processResults", memf.ram("processResults", 9), 0))
+	test.isEqual(_gib(4), _evalNode("processResults", noRetry.ram("processResults", 7), 0))
+	test.isEqual(_mib(4608), _evalNode("processResults", noRetry.ram("processResults", 9), 0))
 	// 6.5 GiB is kept to the MiB
-	test.isEqual(_mib(6656), _evalNode("mmseqs", memf.ram("mmseqs", 6.5), 0))
+	test.isEqual(_mib(6656), _evalNode("mmseqs", noRetry.ram("mmseqs", 6.5), 0))
+}
+
+// _fakeBuilder records the oomRetry() calls a step makes.
+_fakeBuilder := func() {
+	b := { calls: 0 }
+	b.oomRetry = func() { b.calls += 1; return b }
+	return b
+}
+
+TestBackendWithoutRetry := func() {
+	asked := []
+	backend := memf.forBackend(func(queue) { asked = append(asked, queue); return false })
+	test.isEqual(["heavy"], asked)
+	// 2 x need: 10^7 CDR3, need 4714 MiB
+	test.isEqual(_mib(2 * 4714), _evalNode("mmseqs", backend.ram("mmseqs", undefined), 42 * 10000000))
+	// the step does not retry; retryOnOom returns the builder
+	test.isEqual(0, backend.retryOnOom(_fakeBuilder()).calls)
+}
+
+TestBackendWithRetry := func() {
+	asked := []
+	backend := memf.forBackend(func(queue) { asked = append(asked, queue); return true })
+	test.isEqual(["heavy"], asked)
+	// 1.4 x need, rounded up to the MiB; the floor stays 4 GiB
+	for step in ["mmseqs", "mmseqsShortK", "processResults", "prepareFasta"] {
+		test.isEqual(_gib(4), _evalNode(step, backend.ram(step, undefined), 0))
+	}
+	// 10^7 CDR3: need 4714 MiB, request 6600 MiB
+	test.isEqual(_mib(6600), _evalNode("mmseqs", backend.ram("mmseqs", undefined), 42 * 10000000))
+	// 10^7 rows: need 16902 MiB, request 23663 MiB
+	test.isEqual(_mib(23663), _evalNode("processResults", backend.ram("processResults", undefined), 75 * 10000000))
+	// gapped nucleotide MSA: need 10752 MiB, request 15053 MiB
+	test.isEqual(_mib(15053), _evalNode("processResults", backend.processResultsRam("nucleotide", "gapped", undefined), 0))
+	// the Memory setting is still a minimum, not lowered
+	test.isEqual(_gib(64), _evalNode("mmseqs", backend.ram("mmseqs", 64), 42 * 1000000))
+	test.isEqual(_gib(256), _evalNode("processResults", backend.ram("processResults", 512), 75 * 1000000))
+	// the static fallback is unchanged
+	test.isEqual("32768MiB", f.fallbackOf(backend.ram("mmseqs", undefined)))
+	test.isEqual("16384MiB", f.fallbackOf(backend.ram("prepareFasta", undefined)))
+	// the step retries; retryOnOom returns the builder
+	test.isEqual(1, backend.retryOnOom(_fakeBuilder()).calls)
 }

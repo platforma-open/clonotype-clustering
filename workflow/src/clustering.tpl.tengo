@@ -174,7 +174,7 @@ self.body(func(inputs) {
             fastaBuilder = fastaBuilder.arg("--per-chain-trim")
         }
 
-        fasta := fastaBuilder.
+        fasta := memf.retryOnOom(fastaBuilder).
             saveFile("output.fasta").
             saveFile("dedup_mapping.tsv").
             run()
@@ -266,7 +266,7 @@ self.body(func(inputs) {
             mmseqsBuilder = mmseqsBuilder.
                 arg("--sub-mat").argExpr("{pkg}/data/" + matrixFile)
         }
-        mmseqs := mmseqsBuilder.
+        mmseqs := memf.retryOnOom(mmseqsBuilder).
             addFile("input.fasta", fasta.getFile("output.fasta"), { tag: "fasta" }).
             saveFile("result_cluster.tsv").
             saveStdoutStream().
@@ -338,7 +338,7 @@ self.body(func(inputs) {
             saveFile("plurality-centroid.tsv").
             saveFile("cluster-profile.tsv") // per (cluster, chain, position, residue) logo heights
 
-        result := resultBuilder.run()
+        result := memf.retryOnOom(resultBuilder).run()
 
 		return {
 			// Extract files from result for use in build-results template

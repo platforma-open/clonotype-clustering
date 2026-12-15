@@ -6,11 +6,20 @@
 //
 // No ceiling. The block Memory setting, when set, is a minimum: a step requests the larger of
 // its formula and its share of the setting (settingDivisor).
+//
+// Where the backend retries an OOM on the steps' queue, the first request is 1.4 x need and an
+// OOM retries with 2x, then 4x that (oomRetry). Elsewhere a step keeps 2 x need and does not
+// retry: there oomRetry() starts at its last retry, 4x the request.
 
 f := import("@platforma-sdk/workflow-tengo:exec.formula")
+limits := import("@platforma-sdk/workflow-tengo:exec.limits")
 
 floorGiB := 4
 needMultiple := 2
+retryNeedMultiple := 1.4
+
+// The steps run on the default queue.
+queue := "heavy"
 
 // Bytes per row of each input, measured on real CDR3 aa (one chain) with
 // MiXCR-style 21-character clonotype keys and 24-character sample ids.
@@ -60,8 +69,9 @@ steps := {
 nucleotideMsaNeedMiB := 10240 // 10 GiB
 
 // ramFormula returns the exec.formula request of a step; the step's input file
-// must be added with { tag: <step tag> }. extraNeedMiB adds a fixed term to the need.
-ramFormula := func(stepName, ...extraNeedMiB) {
+// must be added with { tag: <step tag> }. retry selects the retry multiple of the need.
+// extraNeedMiB adds a fixed term to the need.
+ramFormula := func(stepName, retry, ...extraNeedMiB) {
 	s := steps[stepName]
 	extra := len(extraNeedMiB) > 0 ? extraNeedMiB[0] : 0
 	needMiB := f.size(s.tag).
@@ -69,7 +79,8 @@ ramFormula := func(stepName, ...extraNeedMiB) {
 		times(s.perMillionMiB).
 		dividedBy(1000000).
 		plus(s.interceptMiB + extra)
-	return needMiB.times(f.mib(needMultiple)).atLeast(f.gib(floorGiB))
+	multiple := retry ? retryNeedMultiple : needMultiple
+	return needMiB.times(multiple).times(f.mib(1)).atLeast(f.gib(floorGiB))
 }
 
 // Share of the Memory setting a step takes as its minimum request: setting / divisor.
@@ -117,26 +128,50 @@ _atLeastSetting := func(formula, stepName, memGiB) {
 	return formula.staticFallback(string(_fallbackMiB(stepName, memGiB)) + "MiB")
 }
 
-// ram returns the .resources() ram of a step: its formula, raised to its share
-// of the Memory setting when that is set.
-ram := func(stepName, memGiB) {
-	return _atLeastSetting(ramFormula(stepName), stepName, memGiB)
+// forBackend returns the requests and the OOM retry of the steps on a backend: canRetry(queue)
+// is true where the backend retries an OOM on that queue. It is asked once, so a step gets the
+// smaller request exactly when it also gets oomRetry().
+//
+//   ram(stepName, memGiB)       its formula, raised to its share of the Memory setting when set
+//   processResultsRam(sequenceAlphabet, centroidAlignment, memGiB)
+//                               as ram, but a gapped nucleotide MSA adds nucleotideMsaNeedMiB;
+//                               centroidAlignment "auto" can resolve to gapped
+//   retryOnOom(builder)         calls builder.oomRetry() where the backend retries
+forBackend := func(canRetry) {
+	retry := canRetry(queue) == true
+	ram := func(stepName, memGiB) {
+		return _atLeastSetting(ramFormula(stepName, retry), stepName, memGiB)
+	}
+	return {
+		ram: ram,
+		processResultsRam: func(sequenceAlphabet, centroidAlignment, memGiB) {
+			if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
+				return _atLeastSetting(ramFormula("processResults", retry, nucleotideMsaNeedMiB), "processResults", memGiB)
+			}
+			return ram("processResults", memGiB)
+		},
+		retryOnOom: func(builder) {
+			if retry {
+				builder.oomRetry()
+			}
+			return builder
+		}
+	}
 }
 
-// processResultsRam is the process-results .resources() ram: as ram, but a
-// gapped nucleotide MSA adds nucleotideMsaNeedMiB to the formula.
-// centroidAlignment "auto" can resolve to gapped.
-processResultsRam := func(sequenceAlphabet, centroidAlignment, memGiB) {
-	if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
-		return _atLeastSetting(ramFormula("processResults", nucleotideMsaNeedMiB), "processResults", memGiB)
-	}
-	return ram("processResults", memGiB)
+// _backend is forBackend for the backend the workflow runs on.
+_backend := func() {
+	return forBackend(limits.oomFallbacksSupported)
 }
 
 export {
 	steps: steps,
 	settingDivisor: settingDivisor,
-	ram: ram,
 	ramFormula: ramFormula,
-	processResultsRam: processResultsRam
+	forBackend: forBackend,
+	ram: func(stepName, memGiB) { return _backend().ram(stepName, memGiB) },
+	processResultsRam: func(sequenceAlphabet, centroidAlignment, memGiB) {
+		return _backend().processResultsRam(sequenceAlphabet, centroidAlignment, memGiB)
+	},
+	retryOnOom: func(builder) { return _backend().retryOnOom(builder) }
 }
