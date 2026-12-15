@@ -1,5 +1,12 @@
 # @platforma-open/milaboratories.clonotype-clustering.ui
 
+## 4.10.1
+
+### Patch Changes
+
+- bb80a87: Clustering steps request memory from their input size; the Memory setting, when set, is a minimum, and a step still requests more when its input needs more. With the setting below 64 GiB, FASTA preparation and result processing no longer take a fixed 16 and 32 GiB.
+  - @platforma-open/milaboratories.clonotype-clustering.model@4.10.1
+
 ## 4.10.0
 
 ### Patch Changes
