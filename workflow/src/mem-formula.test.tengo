@@ -55,14 +55,25 @@ TestPrepareFasta := func() {
 	test.isEqual(_mib(2 * (103 + 5640)), _eval("prepareFasta", 39 * 10000000))
 }
 
-TestMemorySettingOverrides := func() {
-	test.isEqual("64GiB", memf.ram("mmseqs", 64))
-	test.isEqual("2GiB", memf.ram("mmseqsShortK", 2))
-	test.isTrue(f.isFormula(memf.ram("processResults", undefined)))
-	test.isTrue(f.isFormula(memf.ram("prepareFasta", undefined)))
-	// the setting also replaces the gapped nucleotide MSA formula
-	test.isEqual("32GiB", memf.processResultsRam("nucleotide", "gapped", 32))
-	test.isTrue(f.isFormula(memf.processResultsRam("aminoacid", "auto", undefined)))
+TestMemorySettingIsAMinimum := func() {
+	// empty setting: the formula alone
+	test.isEqual(_gib(4), _evalNode("mmseqs", memf.ram("mmseqs", undefined), 0))
+	// MMseqs2 takes the whole setting, where it is above the formula
+	test.isEqual(_gib(64), _evalNode("mmseqs", memf.ram("mmseqs", 64), 42 * 1000000))
+	test.isEqual(_gib(512), _evalNode("mmseqsShortK", memf.ram("mmseqsShortK", 512), 42 * 1000000))
+	// a setting below the formula does not lower the request: 10^6 short-k sequences ask 16 GiB
+	test.isEqual(_gib(16), _evalNode("mmseqsShortK", memf.ram("mmseqsShortK", 2), 42 * 1000000))
+	test.isEqual(_gib(4), _evalNode("mmseqs", memf.ram("mmseqs", 2), 0))
+	// result processing takes half the setting, FASTA preparation a quarter
+	test.isEqual(_gib(256), _evalNode("processResults", memf.ram("processResults", 512), 75 * 1000000))
+	test.isEqual(_gib(128), _evalNode("prepareFasta", memf.ram("prepareFasta", 512), 39 * 1000000))
+	test.isEqual(_gib(16), _evalNode("prepareFasta", memf.ram("prepareFasta", 64), 39 * 1000000))
+	// setting 8: shares of 4 and 2 GiB are at or below the formula
+	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.ram("processResults", 8), 75 * 1000000))
+	test.isEqual(_gib(4), _evalNode("prepareFasta", memf.ram("prepareFasta", 8), 39 * 1000000))
+	// the gapped nucleotide MSA formula is raised the same way, and not replaced
+	test.isEqual(_gib(32), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", 64), 75 * 1000000))
+	test.isEqual(_mib(2 * (512 + 1639 + 10240)), _evalNode("processResults", memf.processResultsRam("nucleotide", "gapped", 32), 75 * 1000000))
 }
 
 TestProcessResultsNucleotideMsa := func() {

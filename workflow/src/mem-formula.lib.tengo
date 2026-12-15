@@ -4,7 +4,8 @@
 //     rows    = size(tag) / bytesPerRow
 //     request = max(4 GiB, 2 x need)
 //
-// No ceiling. The block Memory setting, when set, replaces the formula of every step.
+// No ceiling. The block Memory setting, when set, is a minimum: a step requests the larger of
+// its formula and its share of the setting (settingDivisor).
 
 f := import("@platforma-sdk/workflow-tengo:exec.formula")
 
@@ -71,27 +72,41 @@ ramFormula := func(stepName, ...extraNeedMiB) {
 	return needMiB.times(f.mib(needMultiple)).atLeast(f.gib(floorGiB))
 }
 
-// ram returns the .resources() ram of a step: the Memory setting in GiB when
-// set, else the formula.
-ram := func(stepName, memGiB) {
-	if !is_undefined(memGiB) {
-		return string(int(memGiB)) + "GiB"
+// Share of the Memory setting a step takes as its minimum request: setting / divisor.
+settingDivisor := {
+	mmseqs: 1,
+	mmseqsShortK: 1,
+	processResults: 2,
+	prepareFasta: 4
+}
+
+// _atLeastSetting raises a step's formula to its share of the Memory setting (GiB), when set.
+_atLeastSetting := func(formula, stepName, memGiB) {
+	if is_undefined(memGiB) {
+		return formula
 	}
-	return ramFormula(stepName)
+	return formula.atLeast(f.mib(int(memGiB * 1024 / settingDivisor[stepName])))
+}
+
+// ram returns the .resources() ram of a step: its formula, raised to its share
+// of the Memory setting when that is set.
+ram := func(stepName, memGiB) {
+	return _atLeastSetting(ramFormula(stepName), stepName, memGiB)
 }
 
 // processResultsRam is the process-results .resources() ram: as ram, but a
 // gapped nucleotide MSA adds nucleotideMsaNeedMiB to the formula.
 // centroidAlignment "auto" can resolve to gapped.
 processResultsRam := func(sequenceAlphabet, centroidAlignment, memGiB) {
-	if is_undefined(memGiB) && sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
-		return ramFormula("processResults", nucleotideMsaNeedMiB)
+	if sequenceAlphabet == "nucleotide" && centroidAlignment != "ungapped" {
+		return _atLeastSetting(ramFormula("processResults", nucleotideMsaNeedMiB), "processResults", memGiB)
 	}
 	return ram("processResults", memGiB)
 }
 
 export {
 	steps: steps,
+	settingDivisor: settingDivisor,
 	ram: ram,
 	ramFormula: ramFormula,
 	processResultsRam: processResultsRam
