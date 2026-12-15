@@ -84,3 +84,27 @@ TestProcessResultsNucleotideMsa := func() {
 	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("nucleotide", "ungapped", undefined), 75 * 1000000))
 	test.isEqual(_mib(2 * (512 + 1639)), _evalNode("processResults", memf.processResultsRam("aminoacid", "gapped", undefined), 75 * 1000000))
 }
+
+TestStaticFallback := func() {
+	// field empty: the fixed requests the block made before the formulas
+	test.isEqual("32768MiB", f.fallbackOf(memf.ram("mmseqs", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(memf.ram("mmseqsShortK", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(memf.ram("processResults", undefined)))
+	test.isEqual("16384MiB", f.fallbackOf(memf.ram("prepareFasta", undefined)))
+	test.isEqual("32768MiB", f.fallbackOf(memf.processResultsRam("nucleotide", "gapped", undefined)))
+	// field set: MMseqs2 takes it as given, the others the larger of the fixed request and their share
+	test.isEqual("8192MiB", f.fallbackOf(memf.ram("mmseqs", 8)))
+	test.isEqual("524288MiB", f.fallbackOf(memf.ram("mmseqs", 512)))
+	test.isEqual("32768MiB", f.fallbackOf(memf.ram("processResults", 8)))
+	test.isEqual("262144MiB", f.fallbackOf(memf.ram("processResults", 512)))
+	test.isEqual("16384MiB", f.fallbackOf(memf.ram("prepareFasta", 8)))
+	test.isEqual("131072MiB", f.fallbackOf(memf.ram("prepareFasta", 512)))
+}
+
+TestFractionalAndOddMemorySetting := func() {
+	// 7 GiB halved is 3584 MiB, below the 4 GiB floor; 9 GiB halved is 4608 MiB
+	test.isEqual(_gib(4), _evalNode("processResults", memf.ram("processResults", 7), 0))
+	test.isEqual(_mib(4608), _evalNode("processResults", memf.ram("processResults", 9), 0))
+	// 6.5 GiB is kept to the MiB
+	test.isEqual(_mib(6656), _evalNode("mmseqs", memf.ram("mmseqs", 6.5), 0))
+}

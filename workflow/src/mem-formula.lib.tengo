@@ -80,12 +80,41 @@ settingDivisor := {
 	prepareFasta: 4
 }
 
-// _atLeastSetting raises a step's formula to its share of the Memory setting (GiB), when set.
-_atLeastSetting := func(formula, stepName, memGiB) {
+// Request of a step on a backend that cannot report input sizes, GiB: the fixed
+// request the block made before the formulas.
+fallbackGiB := {
+	mmseqs: 32,
+	mmseqsShortK: 32,
+	processResults: 32,
+	prepareFasta: 16
+}
+
+// _settingShareMiB is a step's share of the Memory setting (GiB), in MiB.
+_settingShareMiB := func(stepName, memGiB) {
+	return int(memGiB * 1024 / settingDivisor[stepName])
+}
+
+// _fallbackMiB is a step's request where formulas cannot be evaluated: the larger of
+// fallbackGiB and its share of the Memory setting. MMseqs2 takes the setting as given.
+_fallbackMiB := func(stepName, memGiB) {
+	fixed := fallbackGiB[stepName] * 1024
 	if is_undefined(memGiB) {
-		return formula
+		return fixed
 	}
-	return formula.atLeast(f.mib(int(memGiB * 1024 / settingDivisor[stepName])))
+	share := _settingShareMiB(stepName, memGiB)
+	if settingDivisor[stepName] == 1 || share > fixed {
+		return share
+	}
+	return fixed
+}
+
+// _atLeastSetting raises a step's formula to its share of the Memory setting (GiB), when
+// set, and attaches the static fallback.
+_atLeastSetting := func(formula, stepName, memGiB) {
+	if !is_undefined(memGiB) {
+		formula = formula.atLeast(f.mib(_settingShareMiB(stepName, memGiB)))
+	}
+	return formula.staticFallback(string(_fallbackMiB(stepName, memGiB)) + "MiB")
 }
 
 // ram returns the .resources() ram of a step: its formula, raised to its share
